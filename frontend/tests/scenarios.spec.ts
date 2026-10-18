@@ -32,7 +32,7 @@ test('structured delay previews partial fees, saves a child and compares fixed p
   await page.getByRole('combobox', { name:'仓储计划处理', exact:true }).click();
   await page.getByText('费用暂缺', { exact:true }).click();
   await page.getByLabel('仓储复核依据', { exact:true }).fill('SIMULATED revised fees unavailable');
-  await page.getByRole('button', { name:'预览单 SKU 差异', exact:true }).click();
+  await page.getByRole('button', { name:/预览单 SKU 差异$/ }).click();
   await expect(page.getByText('单 SKU 预览，不提供全范围排名', { exact:true })).toBeVisible();
   await expect(page.getByTestId('scenario-comparison').getByText('未知／依据不足', { exact:true }).first()).toBeVisible();
   // Any edit invalidates the displayed preview before another save can be confirmed.
@@ -40,7 +40,7 @@ test('structured delay previews partial fees, saves a child and compares fixed p
   await page.getByText('沿用原计划', { exact:true }).click();
   await expect(page.getByRole('button', { name:'明确保存并重算全部 SKU', exact:true })).toBeDisabled();
   await page.getByLabel('仓储复核依据', { exact:true }).fill('SIMULATED original daily storage still applies');
-  await page.getByRole('button', { name:'预览单 SKU 差异', exact:true }).click();
+  await page.getByRole('button', { name:/预览单 SKU 差异$/ }).click();
   await expect(page.getByRole('button', { name:'明确保存并重算全部 SKU', exact:true })).toBeEnabled();
   await page.getByRole('combobox', { name:'仓储计划处理', exact:true }).click();
   await page.getByText('提供替换计划', { exact:true }).click();
@@ -52,7 +52,7 @@ test('structured delay previews partial fees, saves a child and compares fixed p
     ['每日仓储费 AUD（留空为未知）','2'],['费用原始依据引用','SIMULATED fee sheet'],['费用口径依据','SIMULATED AUD/day'],['税费口径','SIMULATED gross']]) {
     await page.getByLabel(`${label} 1`, { exact:true }).fill(value);
   }
-  await page.getByRole('button', { name:'预览单 SKU 差异', exact:true }).click();
+  await page.getByRole('button', { name:/预览单 SKU 差异$/ }).click();
   await expect(page.getByRole('button', { name:'明确保存并重算全部 SKU', exact:true })).toBeEnabled();
   const saved = page.waitForResponse(r=>r.url().endsWith('/scenarios')&&r.request().method()==='POST');
   await page.getByRole('button', { name:'明确保存并重算全部 SKU', exact:true }).click();
