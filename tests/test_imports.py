@@ -472,3 +472,7 @@ def test_exact_total_byte_limit_includes_opaque_source_attachments(tmp_path):
     assert response.json()['received_size'] == 10_000_000
     assert response.json()['complete']
     assert len(client.get(path).content) == 10_000_000
+    too_large = client.post('/api/workspaces/formal/versions', json={'files': [
+        {'name': 'SIM-too-large.bin', 'size': 10_000_001, 'kind': 'attachment'}]})
+    assert too_large.status_code == 413
+    assert too_large.json()['code'] == 'upload_too_large'

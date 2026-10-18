@@ -30,7 +30,7 @@ Kind = Literal['products', 'sales', 'inventory', 'costs', 'sources', 'workbook',
 class UploadFile(BaseModel):
     model_config = ConfigDict(extra='forbid')
     name: str = Field(min_length=1, max_length=200)
-    size: int = Field(ge=0, le=MAX_BYTES)
+    size: int = Field(ge=0)
     kind: Kind
 
     @field_validator('name')

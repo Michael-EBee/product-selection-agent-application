@@ -16,7 +16,7 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r requirements.lock
 Push-Location frontend
-npm ci --ignore-scripts --registry=https://registry.npmjs.org/
+npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --cache ../runtime/npm-cache
 npm run build
 Pop-Location
 .\.venv\Scripts\python.exe -m selection_agent.cli migrate
