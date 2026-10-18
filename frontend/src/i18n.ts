@@ -1,4 +1,5 @@
 export const zh = {
+  aiGlm:'官方模型通路（仅模拟输入）',
   aiConversation:'固定分析的解释与追问', aiSimulated:'模拟回复／测试替身', aiQueue:'AI 排队', aiRunning:'AI 执行中', aiDeadline:'单次执行上限',
   aiBoundary:'此通路默认关闭实际模型访问。仅发送所选固定结果的白名单摘要；不输入账号、卖家标识、订单、凭证或密钥。解释失败不改变结果、来源核验或决定。',
   aiProducts:'本次解释商品', aiTopic:'问题主题', aiHistorySelection:'必要历史（最多三条，默认不选）',
@@ -9,10 +10,11 @@ export const zh = {
   aiFreeTextLimit:'结构化数值与引用已核对；自由文本不能保证自动查出所有幻觉。正确结果保持在上方，解释质量需另验。',
   ai_overview:'结果概览', ai_windows:'两窗口差异', ai_costs:'利润与费用', ai_history:'历史周变化', ai_risks:'风险与不足',
   ai_queued:'解释排队中', ai_running:'正在生成解释', ai_completed:'解释已完成', ai_failed:'解释失败，结果仍可用',
-  ai_content_blocked:'内容包含禁止发送的身份、凭证或原始引用，请修改后再试。', ai_context_too_large:'摘要超过预算，请减少所选商品或历史。',
+  ai_content_blocked:'内容包含禁止字段，或不符合仅模拟输入的模型通路条件，请核对后再试。', ai_context_too_large:'摘要超过预算，请减少所选商品或历史。',
   ai_history_unavailable:'历史必须属于当前分析且回答成功。', ai_not_failed:'该请求不是失败状态，不能重试。',
   AI_NOT_CONFIGURED:'模型未配置／实际访问关闭', AI_TIMEOUT:'解释执行超时，可手动重试', AI_RATE_LIMIT:'模型限流，可手动重试',
   AI_AUTH_FAILED:'模型鉴权失败，需检查配置', AI_NETWORK_ERROR:'解释通路错误，可手动重试', AI_EMPTY_RESPONSE:'模型空响应，可手动重试',
+  AI_QUOTA_EXCEEDED:'模型账户额度或计费条件不足，请先核对账号', AI_REQUEST_REJECTED:'模型拒绝请求，请先检查服务配置',
   AI_INVALID_RESPONSE:'响应结构无效，可手动重试', AI_CONTRADICTION:'结构化解释与固定依据矛盾，请重试解释',
   AI_UNSAFE_RESPONSE:'响应包含禁止内容，已拦截', AI_CONTENT_BLOCKED:'发送前检查拦截禁止内容', AI_INTERRUPTED:'解释因重启中断，未自动重发，可手动重试',
   delayScenario:'延期情景', savedScenario:'已保存的延期情景', parentAnalysis:'父分析', targetSupply:'目标供应记录',
@@ -145,8 +147,9 @@ export const zh = {
 };
 
 export const en: Record<keyof typeof zh, string> = {
+  aiGlm:'Official model path (simulated inputs only)',
   aiConversation:'Fixed-analysis explanation and follow-up', aiSimulated:'SIMULATED REPLY / TEST DOUBLE', aiQueue:'AI queued', aiRunning:'AI running', aiDeadline:'Execution deadline',
-  aiBoundary:'Real model access is disabled. Only selected fixed facts enter the allowlisted summary. Do not enter accounts, seller IDs, orders, credentials or keys. Failures never change results, reviews or decisions.',
+  aiBoundary:'Real model access is disabled by default. Only selected fixed facts enter the allowlisted summary. Do not enter accounts, seller IDs, orders, credentials or keys. Failures never change results, reviews or decisions.',
   aiProducts:'Products for this explanation', aiTopic:'Question topic', aiHistorySelection:'Necessary history (up to three; none by default)',
   aiHistoryBoundary:'Only selected history from this analysis is included; use history pages to select it. Oversized context is rejected without hidden truncation. Review status is a request snapshot; check current sources separately.',
   aiQuestion:'Explanation or follow-up question', aiAsk:'Request explanation', aiRequest:'Explanation request', aiModel:'Model identifier', aiQueueTime:'Queue wait', aiExecutionTime:'Execution time',
@@ -155,10 +158,11 @@ export const en: Record<keyof typeof zh, string> = {
   aiFreeTextLimit:'Structured values and citations are checked; free-text hallucinations cannot all be detected automatically. Fixed results remain above. Explanation quality needs separate validation.',
   ai_overview:'Result overview', ai_windows:'Window differences', ai_costs:'Profit and costs', ai_history:'Historical week changes', ai_risks:'Risks and missing inputs',
   ai_queued:'Explanation queued', ai_running:'Generating explanation', ai_completed:'Explanation completed', ai_failed:'Explanation failed; results remain available',
-  ai_content_blocked:'Prohibited identity, credentials or original references detected. Edit before retrying.', ai_context_too_large:'Summary exceeds budget; select fewer products or history turns.',
+  ai_content_blocked:'Prohibited content or inputs outside the simulated-only model path. Check before retrying.', ai_context_too_large:'Summary exceeds budget; select fewer products or history turns.',
   ai_history_unavailable:'History must be completed and belong to this analysis.', ai_not_failed:'Only failed requests can be retried.',
   AI_NOT_CONFIGURED:'Model not configured / real access disabled', AI_TIMEOUT:'Explanation timed out; retry manually', AI_RATE_LIMIT:'Rate limited; retry manually',
   AI_AUTH_FAILED:'Model authentication failed; check configuration', AI_NETWORK_ERROR:'Explanation transport error; retry manually', AI_EMPTY_RESPONSE:'Empty model response; retry manually',
+  AI_QUOTA_EXCEEDED:'Model account quota or billing conditions insufficient; check the account first', AI_REQUEST_REJECTED:'Model rejected the request; check service configuration first',
   AI_INVALID_RESPONSE:'Invalid response structure; retry manually', AI_CONTRADICTION:'Structured explanation contradicts fixed evidence; retry explanation',
   AI_UNSAFE_RESPONSE:'Response with prohibited content blocked', AI_CONTENT_BLOCKED:'Pre-send content check blocked this request', AI_INTERRUPTED:'Explanation interrupted by restart; not resent automatically; retry manually',
   delayScenario:'Delay scenario', savedScenario:'Saved delay scenario', parentAnalysis:'Parent analysis', targetSupply:'Target supply record',

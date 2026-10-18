@@ -279,7 +279,7 @@ class AiRequest(Base):
         ForeignKeyConstraint(['retry_of_id','analysis_id','scope'], ['ai_requests.id','ai_requests.analysis_id','ai_requests.scope']),
         UniqueConstraint('id','analysis_id','scope'), UniqueConstraint('actor_id','scope','request_key'),
         CheckConstraint("status IN ('queued','running','completed','failed')"),
-        CheckConstraint("language IN ('zh','en')"), CheckConstraint("provider_kind IN ('disabled','stub')"),
+        CheckConstraint("language IN ('zh','en')"), CheckConstraint("provider_kind IN ('disabled','stub','glm')"),
         Index('uq_ai_running', 'status', unique=True, sqlite_where=text("status = 'running'")),
     )
     sequence: Mapped[int] = mapped_column(primary_key=True,autoincrement=True)

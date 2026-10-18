@@ -1,6 +1,24 @@
-"""Only a local deterministic test double. No HTTP client, credentials, tools or business writes."""
+"""Read-only explanation providers; the official HTTP adapter is disabled by default."""
 import asyncio
 from copy import deepcopy
+import json
+import os
+
+import httpx
+
+GLM_MODEL='glm-4.7-flash'
+GLM_ENDPOINT='https://open.bigmodel.cn/api/paas/v4/chat/completions'
+
+
+def glm_preflight(settings):
+    """Presence only: no credential value, database, HTTP or service-quality claim."""
+    return {'mode':settings.ai_mode,'model':GLM_MODEL,'endpoint':GLM_ENDPOINT,
+        'credential_variable_present':'SELECTION_AI_API_KEY' in os.environ,
+        'send_switch_enabled':os.environ.get('SELECTION_AI_ALLOW_SEND')=='synthetic-only',
+        'deadline_seconds':settings.ai_timeout_seconds,'max_output_tokens':2048,
+        'will_send':False,'actual_requests_made':0,'supplier_access_verified':False,
+        'pending':['explicit actual-call authorization','standard API key and account entitlement',
+            'account rate limit and billing rules','network reachability','real response and explanation quality']}
 
 
 class ProviderFailure(Exception):
@@ -11,6 +29,9 @@ class ProviderFailure(Exception):
 class LocalTestDouble:
     def __init__(self,fault='none'):
         self.fault=fault
+
+    def request_body(self,body):
+        return deepcopy(body)
 
     async def send(self,body):
         if self.fault=='timeout':
@@ -28,3 +49,67 @@ class LocalTestDouble:
         value=deepcopy(fact['value']) if self.fault!='conflict' else {'display':'999999.00'}
         return {'text':text,'claims':[{'evidence_id':fact['evidence_id'],'value':value}],
             'citations':[summary['analysis_display'],fact['product'],fact['evidence_id']]}
+
+
+class GlmFlashProvider:
+    def __init__(self,*,api_key,send_enabled=False,timeout_seconds=60,http_transport=None):
+        self.api_key=api_key
+        self.send_enabled=send_enabled
+        self.timeout_seconds=timeout_seconds
+        self.http_transport=http_transport
+
+    def request_body(self,body):
+        return {'model':GLM_MODEL,'stream':False,'thinking':{'type':'disabled'},
+            'response_format':{'type':'json_object'},'max_tokens':2048,
+            'messages':[{'role':'system','content':body['system']},
+                {'role':'user','content':json.dumps(body['summary'],ensure_ascii=False,separators=(',',':'))}]}
+
+    async def send(self,body):
+        if not self.send_enabled or not self.api_key:
+            raise ProviderFailure('AI_NOT_CONFIGURED')
+        if body.get('model')!=GLM_MODEL or body.get('summary',{}).get('input_nature')!='simulated':
+            raise ProviderFailure('AI_CONTENT_BLOCKED')
+        try:
+            async with asyncio.timeout(self.timeout_seconds):
+                async with httpx.AsyncClient(transport=self.http_transport,trust_env=False,follow_redirects=False,
+                        timeout=self.timeout_seconds) as client:
+                    async with client.stream('POST',GLM_ENDPOINT,json=self.request_body(body),
+                            headers={'Authorization':f'Bearer {self.api_key}'}) as response:
+                        content=bytearray()
+                        async for chunk in response.aiter_bytes():
+                            content.extend(chunk)
+                            if len(content)>262144:
+                                raise ProviderFailure('AI_INVALID_RESPONSE')
+        except httpx.TimeoutException:
+            raise TimeoutError() from None
+        except httpx.HTTPError:
+            raise ProviderFailure('AI_NETWORK_ERROR') from None
+        if response.status_code in {401,403}:
+            raise ProviderFailure('AI_AUTH_FAILED')
+        if response.status_code!=200:
+            try:
+                code=str(json.loads(content).get('error',{}).get('code',''))
+            except (ValueError,AttributeError):
+                code=''
+            failure='AI_NETWORK_ERROR'
+            if response.status_code==429:
+                failure={'1302':'AI_RATE_LIMIT','1113':'AI_QUOTA_EXCEEDED','1308':'AI_QUOTA_EXCEEDED'}.get(code,failure)
+            elif response.status_code==400:
+                failure='AI_CONTENT_BLOCKED' if code=='1301' else 'AI_REQUEST_REJECTED'
+            raise ProviderFailure(failure)
+        if self.api_key.encode() in content:
+            raise ProviderFailure('AI_UNSAFE_RESPONSE')
+        try:
+            value=json.loads(content)
+            choice=value['choices'][0]
+            if value['model']!=GLM_MODEL or choice['finish_reason']!='stop':
+                raise ValueError()
+            content=choice['message']['content']
+            if not isinstance(content,str) or not content.strip():
+                raise ProviderFailure('AI_EMPTY_RESPONSE')
+            answer=json.loads(content)
+            if self.api_key in json.dumps(answer,ensure_ascii=False):
+                raise ProviderFailure('AI_UNSAFE_RESPONSE')
+            return answer
+        except (ValueError,KeyError,IndexError,TypeError):
+            raise ProviderFailure('AI_INVALID_RESPONSE') from None

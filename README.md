@@ -96,7 +96,7 @@ npx --no-install playwright install chromium
 npm run test:e2e
 ```
 
-浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定、历史及本地替身解释。队列回归另用回环 8012，AI 恢复用 8013，情景／AI／双语联合回归用 8015，均是独立 runtime 子目录并手动控制 worker。端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012／8013／8015 均不得被已有服务占用；测量入口另用 8014。截图和失败记录不进入 Git。
+浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定、历史及本地替身解释。队列回归另用回环 8012，AI 恢复用 8013，情景／AI／双语联合回归用 8015，官方通路未配置检查用 8016，均是独立 runtime 子目录并手动控制 worker。端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012／8013／8015／8016 均不得被已有服务占用；测量入口另用 8014。截图和失败记录不进入 Git。
 
 修改 API 后，根目录执行 `python -m selection_agent.cli export-openapi`（使用项目虚拟环境 Python），再在 frontend 执行 `npm run api:generate`；提交并复核 openapi.json 与生成类型的差异。前端类型来自后端契约，不手写平行身份合同。查询键区分用途及账号，切换／退出取消旧请求并清空缓存，写操作关闭自动重试。
 
@@ -110,4 +110,4 @@ npm run test:e2e
 
 导入新增依赖审查见 [dependencies-02.md](.scratch/selection-agent/dependencies-02.md)，本地实现证据见 [acceptance-02.md](.scratch/selection-agent/acceptance-02.md)。
 
-当前没有实际模型适配器、Amazon API、真实业务样本验证、服务器访问或部署；模型模式仅 disabled／本地 stub。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.14MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。
+模型默认 disabled，可用本地 stub 演示；任务 10 已准备固定官方 `glm-4.7-flash` 适配器与无网络预检，发送仍默认关闭，实际服务尚未验证，配置及条件见 [调用前检查](docs/glm-preflight.md)。当前没有 Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.14MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。

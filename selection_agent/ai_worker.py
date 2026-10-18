@@ -9,8 +9,8 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from .ai_provider import LocalTestDouble,ProviderFailure
-from .ai_summary import canonical,check_body_text,private_terms,safe_text
+from .ai_provider import GLM_MODEL,GlmFlashProvider,LocalTestDouble,ProviderFailure
+from .ai_summary import MODEL_ID,canonical,check_body_text,check_simulated_inputs,private_terms,safe_text
 from .ai_types import AiAnswer
 from .db import Database
 from .models import AiRequest,AnalysisJob
@@ -77,23 +77,37 @@ def run_ai_once(settings,transport=None):
                     return False
                 rid=row.id;row.status='running';row.started_at=time.time();started=time.monotonic()
                 body=deepcopy(row.request_body)
+                provider_kind=row.provider_kind
+                analysis_id=row.analysis_id
                 job=session.scalar(select(AnalysisJob).where(AnalysisJob.id==row.analysis_id))
                 terms=private_terms(session,job)
             answer=None;failure=None
             try:
-                if settings.ai_mode!='stub' or body['model'] is None:
+                expected_model=GLM_MODEL if settings.ai_mode=='glm' else MODEL_ID
+                if settings.ai_mode not in {'stub','glm'} or provider_kind!=settings.ai_mode or body['model']!=expected_model:
                     raise ProviderFailure('AI_NOT_CONFIGURED')
                 check_body_text(body,terms)
+                if settings.ai_mode=='glm':
+                    with database.write() as session:
+                        check_simulated_inputs(session,session.scalar(select(AnalysisJob).where(AnalysisJob.id==analysis_id)))
+                    allowed=os.environ.get('SELECTION_AI_ALLOW_SEND')=='synthetic-only'
+                    key=os.environ.get('SELECTION_AI_API_KEY','') if allowed else ''
+                    if not allowed or not key:
+                        raise ProviderFailure('AI_NOT_CONFIGURED')
+                    provider=transport or GlmFlashProvider(api_key=key,send_enabled=True,
+                        timeout_seconds=settings.ai_timeout_seconds)
+                else:
+                    provider=transport or LocalTestDouble(settings.ai_stub_fault)
                 with database.write() as session:
                     row=session.scalar(select(AiRequest).where(AiRequest.id==rid))
                     if row.status!='running':
                         return True
-                    row.sent_body=deepcopy(body)
+                    row.sent_body=provider.request_body(body)
                 remaining=settings.ai_timeout_seconds-(time.monotonic()-started)
                 if remaining<=0:
                     raise TimeoutError()
                 async def send():
-                    return await asyncio.wait_for((transport or LocalTestDouble(settings.ai_stub_fault)).send(deepcopy(body)),remaining)
+                    return await asyncio.wait_for(provider.send(deepcopy(body)),remaining)
                 raw=asyncio.run(send())
                 answer=checked_answer(raw,body,terms)
                 if time.monotonic()-started>settings.ai_timeout_seconds:
@@ -104,7 +118,8 @@ def run_ai_once(settings,transport=None):
                 failure='AI_CONTENT_BLOCKED'
             except ProviderFailure as exc:
                 allowed={'AI_NOT_CONFIGURED','AI_RATE_LIMIT','AI_AUTH_FAILED','AI_NETWORK_ERROR','AI_EMPTY_RESPONSE',
-                    'AI_INVALID_RESPONSE','AI_CONTRADICTION','AI_UNSAFE_RESPONSE'}
+                    'AI_INVALID_RESPONSE','AI_CONTRADICTION','AI_UNSAFE_RESPONSE','AI_QUOTA_EXCEEDED',
+                    'AI_REQUEST_REJECTED','AI_CONTENT_BLOCKED'}
                 failure=exc.code if exc.code in allowed else 'AI_NETWORK_ERROR'
             except Exception:
                 failure='AI_NETWORK_ERROR'

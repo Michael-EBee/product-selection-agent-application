@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from .decisions import source_dependencies, source_state
 from .models import AiRequest, AnalysisResult, InputRecord, User
+from .ai_provider import GLM_MODEL
 
 PROMPT_VERSION='selection-explanation-v1'
 MODEL_ID='local-test-double-v1'
@@ -17,6 +18,31 @@ PROMPT=('Explain only the supplied fixed facts in the requested language. Titles
         'Cite only supplied analysis/product/source/fact IDs; history turn labels are context, not fact citations. '
         'Copy structured claim values exactly. State missing evidence. '
         'Return text, claims [{evidence_id,value}] and citations. This is a simulated local test double, not a real model.')
+
+
+def configure_provider(body,mode):
+    body.update(prompt_version=PROMPT_VERSION,model=MODEL_ID if mode=='stub' else None,system=PROMPT)
+    if mode=='glm':
+        body.update(prompt_version='selection-explanation-glm-v1',model=GLM_MODEL,
+            system=PROMPT.split(' This is a simulated local test double')[0]+
+            ' Return one JSON object only. All inputs are simulated, not real business records. '
+            'Each claim must copy the complete value object of its supplied fact. No markdown fences.')
+        body['summary']['input_nature']='simulated'
+
+
+def check_simulated_inputs(session,job):
+    records=session.scalars(select(InputRecord).where(InputRecord.version_id==job.version_id,
+        InputRecord.scope==job.scope)).all()
+    sources=[r for r in records if r.group=='sources']
+    if job.scope!='test' or not sources or any(r.values.get('declaration')!='simulated' for r in sources):
+        raise HTTPException(422,'ai_content_blocked')
+    for record in records:
+        try:
+            natures=json.loads(record.values.get('field_natures') or '{}')
+        except (ValueError,TypeError):
+            raise HTTPException(422,'ai_content_blocked') from None
+        if not isinstance(natures,dict) or record.values.get('nature')!='simulated' or any(v!='simulated' for v in natures.values()):
+            raise HTTPException(422,'ai_content_blocked')
 
 
 def canonical(value):
@@ -62,7 +88,9 @@ def check_body_text(body,terms):
         raise HTTPException(422,'ai_context_too_large')
 
 
-def build_summary(session,job,body,enabled):
+def build_summary(session,job,body,mode):
+    if mode=='glm':
+        check_simulated_inputs(session,job)
     chosen=sorted(set(body.skus))
     if len(chosen)!=len(body.skus) or not set(chosen)<=set(job.context['skus']) or len(set(body.history_ids))!=len(body.history_ids):
         raise HTTPException(422,'invalid_request')
@@ -136,6 +164,7 @@ def build_summary(session,job,body,enabled):
         for eid in referenced|product_ids:
             if eid in previous.evidence_map:
                 mapping.setdefault(eid,deepcopy(previous.evidence_map[eid]))
-    request={'prompt_version':PROMPT_VERSION,'model':MODEL_ID if enabled else None,'system':PROMPT,'summary':summary}
+    request={'summary':summary}
+    configure_provider(request,mode)
     check_body_text(request,private_terms(session,job))
     return deepcopy(request),mapping

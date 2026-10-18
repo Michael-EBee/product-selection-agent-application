@@ -24,7 +24,7 @@ test('local AI audit, language history and sensitive text rejection keep fixed r
   await expect(panel.getByText('模拟回复／测试替身',{exact:true})).toBeVisible();
   await panel.getByLabel('解释或追问问题',{exact:true}).fill('API_KEY=FAKE_TEST_ONLY_NOT_A_CREDENTIAL');
   await panel.getByRole('button',{name:'请求解释',exact:true}).click();
-  await expect(panel.getByText('内容包含禁止发送的身份、凭证或原始引用，请修改后再试。',{exact:true})).toBeVisible();
+  await expect(panel.getByText('内容包含禁止字段，或不符合仅模拟输入的模型通路条件，请核对后再试。',{exact:true})).toBeVisible();
   await panel.getByLabel('解释或追问问题',{exact:true}).fill('解释固定利润与风险');
   const saved=page.waitForResponse(r=>r.url().endsWith('/questions')&&r.request().method()==='POST'&&r.status()===202);
   await panel.getByRole('button',{name:/请求解释$/}).click();

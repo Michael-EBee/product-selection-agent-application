@@ -19,6 +19,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("migrate")
     commands.add_parser("seed-demo")
+    commands.add_parser('ai-preflight')
     worker = commands.add_parser('worker')
     worker.add_argument('--once', action='store_true')
     ai_worker=commands.add_parser('ai-worker')
@@ -39,6 +40,10 @@ def main():
             sub.add_argument("--disabled", action="store_true")
     args = parser.parse_args()
     settings = Settings.from_env()
+    if args.command=='ai-preflight':
+        from .ai_provider import glm_preflight
+        print(json.dumps(glm_preflight(settings),ensure_ascii=False,indent=2))
+        return
     if args.command == 'write-samples':
         from .samples import write_samples
         if args.directory.exists() and any(args.directory.iterdir()):

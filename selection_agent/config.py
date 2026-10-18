@@ -22,8 +22,8 @@ class Settings:
             raise ValueError("Non-local origins require HTTPS")
         if self.session_seconds <= 0:
             raise ValueError("Session lifetime must be positive")
-        if self.ai_mode not in {'disabled','stub'} or not 0 < self.ai_timeout_seconds <= 60:
-            raise ValueError('AI is disabled or local stub only, with a deadline at most 60 seconds')
+        if self.ai_mode not in {'disabled','stub','glm'} or not 0 < self.ai_timeout_seconds <= 60:
+            raise ValueError('AI mode must be disabled, stub or glm, with a deadline at most 60 seconds')
         if self.ai_stub_fault not in {'none','timeout','rate_limit','auth','network','empty','conflict'}:
             raise ValueError('Unknown local test-double fault')
 

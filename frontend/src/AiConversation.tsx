@@ -34,7 +34,7 @@ export function AiConversation({job,sku,window,identity,locale,t,expired}:{job:A
   useEffect(()=>{if(current.data&&!active(current.data))void cache.invalidateQueries({queryKey:[...key,'history']});},[current.data?.status,current.data?.id]);
   const r=current.data;
   return <Card className="feedback" title={t.aiConversation} data-testid="ai-conversation">
-    <Alert type="info" title={status.data?.is_simulated?t.aiSimulated:t.AI_NOT_CONFIGURED} description={t.aiBoundary}/>
+    <Alert type="info" title={status.data?.is_simulated?t.aiSimulated:status.data?.mode==='glm'?t.aiGlm:t.AI_NOT_CONFIGURED} description={t.aiBoundary}/>
     <Typography.Paragraph>{t.aiQueue}: {status.data?.queued??'—'} · {t.aiRunning}: {status.data?.running??'—'} · {t.aiDeadline}: {status.data?.deadline_seconds??60}s</Typography.Paragraph>
     {identity.permissions.includes('ask')&&<>
       <label>{t.aiProducts}<Select mode="multiple" maxCount={5} className="wide-select" aria-label={t.aiProducts} value={skus} onChange={setSkus}
@@ -58,6 +58,7 @@ export function AiConversation({job,sku,window,identity,locale,t,expired}:{job:A
     <Pagination current={offset/20+1} pageSize={20} total={history.data?.total??0} showSizeChanger={false} onChange={p=>setOffset((p-1)*20)}/>
     {r&&<Card className="feedback" size="small" title={`T${String(r.sequence).padStart(5,'0')}`}>
       {r.is_simulated&&<Tag color="orange">{t.aiSimulated}</Tag>}
+      {r.provider_kind==='glm'&&<Tag>{t.aiGlm}</Tag>}
       <Descriptions column={1} items={[
         {key:'analysis',label:t.analysisId,children:r.analysis_id},{key:'version',label:t.version,children:r.version_id},
         {key:'model',label:t.aiModel,children:String(r.request_body.model??t.AI_NOT_CONFIGURED)},

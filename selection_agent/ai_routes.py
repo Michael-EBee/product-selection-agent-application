@@ -8,7 +8,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy import select,func
 from sqlalchemy.orm import Session
 
-from .ai_summary import MODEL_ID,build_summary,canonical,check_body_text,private_terms
+from .ai_summary import build_summary,canonical,check_body_text,check_simulated_inputs,configure_provider,private_terms
 from .ai_types import AiRequestView,AiRetry,AiStatus,ConversationView,QuestionInput
 from .imports import Scope
 from .models import AiRequest,AnalysisJob,AnalysisResult,CommandReceipt
@@ -49,10 +49,10 @@ def register_ai_routes(app,settings,database,authorize):
                     raise HTTPException(409,'idempotency_conflict')
                 return request_view(get_request(session,scope,receipt.result['ai_request_id']))
             job,payload,mapping,selection,retry_of=prepare(session)
-            now=time.time();enabled=settings.ai_mode=='stub'
+            now=time.time();enabled=settings.ai_mode in {'stub','glm'}
             row=AiRequest(id=str(uuid4()),analysis_id=job.id,version_id=job.version_id,scope=scope,
                 actor_id=user.id,actor_name=user.username,request_key=body.request_key,language=body.language,
-                status='queued' if enabled else 'failed',provider_kind='stub' if enabled else 'disabled',created_at=now,
+                status='queued' if enabled else 'failed',provider_kind=settings.ai_mode,created_at=now,
                 finished_at=None if enabled else now,failure_code=None if enabled else 'AI_NOT_CONFIGURED',
                 retry_of_id=retry_of,selection=selection,request_body=payload,evidence_map=mapping)
             session.add(row);session.flush()
@@ -64,7 +64,7 @@ def register_ai_routes(app,settings,database,authorize):
     def question(scope:Scope,aid:str,body:QuestionInput,request:Request):
         def prepare(session):
             job=get_job(session,scope,aid)
-            payload,mapping=build_summary(session,job,body,settings.ai_mode=='stub')
+            payload,mapping=build_summary(session,job,body,settings.ai_mode)
             return job,payload,mapping,body.model_dump(exclude={'request_key','question','language'}),None
         return execute(scope,request,body,aid,'ai_question',prepare)
 
@@ -77,7 +77,9 @@ def register_ai_routes(app,settings,database,authorize):
             job=get_job(session,scope,old.analysis_id)
             payload=deepcopy(old.request_body)
             payload['summary']['language']=body.language
-            payload['model']=MODEL_ID if settings.ai_mode=='stub' else None
+            if settings.ai_mode=='glm':
+                check_simulated_inputs(session,job)
+            configure_provider(payload,settings.ai_mode)
             check_body_text(payload,private_terms(session,job))
             return job,payload,deepcopy(old.evidence_map),deepcopy(old.selection),old.id
         return execute(scope,request,body,rid,'ai_retry',prepare)
