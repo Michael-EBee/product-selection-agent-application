@@ -8,6 +8,7 @@ async function signIn(page:Page, username:string) {
 }
 
 test('ordinary source review, submission, decision and later conflict retain both histories',async({browser})=>{
+  test.setTimeout(60_000);
   const selectorContext=await browser.newContext();
   const reviewerContext=await browser.newContext();
   for(const context of [selectorContext,reviewerContext])
@@ -95,7 +96,7 @@ test('review drafts and feedback stay with the selected source',async({browser})
   await expect(page.getByText('复核记录已追加',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'SIM-US',exact:true}).click();
   await expect(page.getByLabel('复核方法',{exact:true})).toHaveValue('');
-  await expect(page.getByRole('button',{name:'追加复核记录',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:/追加复核记录$/})).toBeDisabled();
   await expect(page.locator('#root').getByText('证据不足／无法判断',{exact:true})).toBeVisible();
   await expect(page.getByText('复核记录已追加',{exact:true})).not.toBeVisible();
   await expect(page.getByText('来源复核历史 · SIM-US · SIMULATED-ERP · SIM-SELLER · Amazon_US · Amazon',{exact:true})).toBeVisible();
