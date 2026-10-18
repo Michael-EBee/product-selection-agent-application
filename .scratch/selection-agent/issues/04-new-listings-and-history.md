@@ -1,9 +1,9 @@
 # 04：新上架候选与历史周参考
 
-Status: draft
-Triage: needs-triage
-Blocked by: 03
-Execution authorization: 未授予
+Status: claimed
+Triage: ready-for-agent
+Blocked by: 无（03 resolved）
+Execution authorization: 2026-10-18 用户在 03 完成后要求“继续”，承接 04 本地模拟实现、验证、预检与提交；实际模型、真实业务数据外发及服务器操作不在范围内。
 
 ## What to build
 
@@ -25,3 +25,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：独立端到端扩展草案；不添加市场热销或市场潜力推荐。
+
+2026-10-18：从干净提交 `1028bcf0263e286e862bdca0c3b6d0b35db97392` 认领；复用已核实的入口、依赖和 HTTP／独立 worker／浏览器测试边界，仅推进本卡。新规则另赋版本，已保存结果不改写。
