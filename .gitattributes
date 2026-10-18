@@ -1,0 +1,3 @@
+# Keep generated contract checks reproducible with Windows core.autocrlf enabled.
+openapi.json text eol=lf
+frontend/src/api-schema.d.ts text eol=lf
