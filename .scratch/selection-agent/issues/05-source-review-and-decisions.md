@@ -1,9 +1,9 @@
 # 05：来源核验到团队决定
 
-Status: draft
-Triage: needs-triage
-Blocked by: 03
-Execution authorization: 未授予
+Status: claimed
+Triage: ready-for-agent
+Blocked by: 无（03 resolved，04 亦已完成）
+Execution authorization: 2026-10-18 用户在 04 完成后要求“继续”，承接 05 本地模拟实现、验证、预检与提交；实际模型、真实业务数据外发及服务器操作不在范围内。
 
 ## What to build
 
@@ -28,3 +28,5 @@ Execution authorization: 未授予
 2026-10-17：可在 04 之前实施；依赖已有商品通路即可独立演示核验与决定。
 
 2026-10-17：方案自查固定检查前写事务及并发验收，不能仅依赖 ORM 会话包裹。
+
+2026-10-18：从干净提交 `bce5792c5a66692e17143b5d1090a64a3fab6a46` 认领；复用当前仓库入口与依赖，仅推进本卡。普通测试账号与测试所有者分别验证；模拟数据仅允许测试提交，核验／决定不改变原数据性质。
