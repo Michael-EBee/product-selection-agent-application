@@ -12,7 +12,7 @@ $env:PLAYWRIGHT_BROWSERS_PATH = 'YOUR_EXISTING_PROJECT_CHROMIUM_DIRECTORY'
 .\tools\verify-local.ps1 -Measurements
 ```
 
-入口依次执行 pip check、OpenAPI／TypeScript 一致性、类型、构建、Python、浏览器和固定负载测量。没有 `-Measurements` 时只运行功能检查，并明确提示尚未测量。该入口不安装依赖、不访问实际模型或现有业务数据库。浏览器占用回环 8011／8012／8013／8015；测量使用 8014，各独立夹具拒绝已占用端口。运行文件和截图在 runtime，Git 不跟踪。
+入口依次执行 pip check、OpenAPI／TypeScript 一致性、类型、构建、Python、浏览器和固定负载测量。没有 `-Measurements` 时只运行功能检查，并明确提示尚未测量。该入口不安装依赖、不访问实际模型或现有业务数据库。浏览器占用回环 8011／8012／8013／8015／8016（最后一项为任务 10 的未配置保护）；测量使用 8014，各独立夹具拒绝已占用端口。运行文件和截图在 runtime，Git 不跟踪。
 
 只重测负载可使用以下入口；输出必须是当前源码 runtime 内原先不存在的目录，拒绝覆盖：
 
