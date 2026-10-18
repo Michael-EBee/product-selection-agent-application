@@ -1,9 +1,9 @@
 # 08：AI 解释与追问的本地替身通路
 
-Status: draft
-Triage: needs-triage
-Blocked by: 06
-Execution authorization: 未授予
+Status: in-progress
+Triage: ready-for-agent
+Blocked by: 无（06 resolved）
+Execution authorization: 2026-10-18 用户在 07 完成后要求“继续”，承接 08 本地替身实现、验证、预检和提交；实际模型调用、真实摘要外发及服务器操作仍不在范围内。
 
 ## What to build
 
@@ -31,3 +31,5 @@ Execution authorization: 未授予
 2026-10-17：补清一周本地演示中的替身标识，真实模型验收仍由 10 独立处理。
 
 2026-10-17：方案自查移除对 07 的不必要阻塞，本卡依赖 06；固定分析的解释可先行，延期情景与对话结合由同时依赖 07／08 的 09 验证，产品范围不减少。
+
+2026-10-18：从干净提交 de9e71b5474007db49094c2b0a26d1bd3077118b 认领。先用 HTTP 验证显示编号白名单和独立对话，再补单请求队列、失败／重试／重启及 React 历史和语言验证。默认 disabled，仅显式启用本地 stub；不实现实际网络模型适配。问题／商品标题／选中历史均检查禁止内容，必要历史由用户明确选择，超出预算拒绝而不静默截断。08 不改写情景或业务输入，09 再做联合验证。
