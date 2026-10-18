@@ -3,6 +3,7 @@ import { Alert, Button, Card, Descriptions, Input, Pagination, Select, Table, Ta
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type Analysis, type AnalysisInput, type DataVersion, type Identity, type ResultDetail, type WindowResult } from './api';
 import type { Messages } from './i18n';
+import { CandidateActions } from './Decisions';
 
 const active = (job: Analysis) => ['queued', 'running'].includes(job.status);
 const valueText = (v: { display: string } | null | undefined, t: Messages) => v?.display ?? t.unknownResult;
@@ -127,7 +128,8 @@ function Results({ job, identity, t, expired }: { job: Analysis; identity: Ident
       { title: t.problem, render: (_, r) => r.windows[String(window)].reasons.map(c => <Tag key={c}>{label(c,t)}</Tag>) },
     ]} />
     <Pagination current={offset / 20 + 1} pageSize={20} total={page.data?.total ?? 0} showSizeChanger={false} onChange={p => setOffset((p-1)*20)} />
-    {detail.data && <SkuDetail detail={detail.data} window={window} t={t} />}
+    {detail.data && <><SkuDetail detail={detail.data} window={window} t={t} />
+      <CandidateActions key={`${job.id}/${detail.data.sku}/${window}`} analysis={job.id} sku={detail.data.sku} window={window} identity={identity} t={t} expired={expired}/></>}
   </>;
 }
 

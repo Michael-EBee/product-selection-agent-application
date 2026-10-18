@@ -107,6 +107,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{scope}/analyses/{analysis_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Candidate */
+        get: operations["candidate_api_workspaces__scope__analyses__analysis_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{scope}/analyses/{job_id}": {
         parameters: {
             query?: never;
@@ -152,6 +169,75 @@ export interface paths {
         get: operations["sku_result_api_workspaces__scope__analyses__job_id__sku_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing */
+        get: operations["listing_api_workspaces__scope__submissions_get"];
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_workspaces__scope__submissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/submissions/{submission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Submission */
+        get: operations["submission_api_workspaces__scope__submissions__submission_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/submissions/{submission_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_workspaces__scope__submissions__submission_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/submissions/{submission_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw */
+        post: operations["withdraw_api_workspaces__scope__submissions__submission_id__withdraw_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -280,6 +366,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{scope}/versions/{version_id}/sources/{source_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviews */
+        get: operations["reviews_api_workspaces__scope__versions__version_id__sources__source_id__reviews_get"];
+        put?: never;
+        /** Review */
+        post: operations["review_api_workspaces__scope__versions__version_id__sources__source_id__reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -335,6 +439,37 @@ export interface components {
             /** Version Id */
             version_id: string;
         };
+        /** Blocker */
+        Blocker: {
+            /** Code */
+            code: string;
+            /** Source Id */
+            source_id?: string | null;
+            /** Source Record Id */
+            source_record_id?: string | null;
+            /** Status */
+            status?: string | null;
+        };
+        /** CandidateHistory */
+        CandidateHistory: {
+            eligibility: components["schemas"]["Eligibility"];
+            /** Submissions */
+            submissions: components["schemas"]["SubmissionView"][];
+            /** Total */
+            total: number;
+        };
+        /** CommandResult */
+        CommandResult: {
+            /** Blockers */
+            blockers?: components["schemas"]["Blocker"][];
+            current_source?: components["schemas"]["SourceState"] | null;
+            /** Executed */
+            executed: boolean;
+            /** Reason */
+            reason: string;
+            review?: components["schemas"]["ReviewView"] | null;
+            submission?: components["schemas"]["SubmissionView"] | null;
+        };
         /** ContextReportView */
         ContextReportView: {
             /** Context */
@@ -363,6 +498,18 @@ export interface components {
             supply: components["schemas"]["ExactValue"] | null;
             unmet: components["schemas"]["ExactValue"] | null;
         };
+        /** DecisionInput */
+        DecisionInput: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accepted" | "rejected";
+            /** Reason */
+            reason: string;
+            /** Request Key */
+            request_key: string;
+        };
         /** DemandBasis */
         DemandBasis: {
             factor: components["schemas"]["DemandFactor"] | null;
@@ -379,6 +526,15 @@ export interface components {
             nature: "simulated" | "plan";
             /** Value */
             value: string;
+        };
+        /** Eligibility */
+        Eligibility: {
+            /** Allowed */
+            allowed: boolean;
+            /** Blockers */
+            blockers: components["schemas"]["Blocker"][];
+            /** Current Sources */
+            current_sources: components["schemas"]["SourceState"][];
         };
         /** ErrorView */
         ErrorView: {
@@ -404,6 +560,27 @@ export interface components {
             skus: string[];
             /** Timezone */
             timezone: string;
+        };
+        /** EventView */
+        EventView: {
+            /** Actor Id */
+            actor_id: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Actor Role */
+            actor_role: string;
+            /** Created At */
+            created_at: number;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+            /** Reviews */
+            reviews: components["schemas"]["ReviewView"][];
+            /** Test Owner */
+            test_owner: boolean;
         };
         /** ExactValue */
         ExactValue: {
@@ -580,6 +757,81 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ReviewEvidence */
+        ReviewEvidence: {
+            /** Issues */
+            issues: string;
+            /** Mapping */
+            mapping: string;
+            /** Materials */
+            materials: string;
+            /** Natures */
+            natures: string;
+            /** Scope */
+            scope: string;
+        };
+        /** ReviewInput */
+        ReviewInput: {
+            /** Conclusion */
+            conclusion: string;
+            evidence: components["schemas"]["ReviewEvidence"];
+            /** Limitations */
+            limitations: string;
+            /** Method */
+            method: string;
+            /** Request Key */
+            request_key: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "reviewed" | "insufficient" | "conflict";
+        };
+        /** ReviewPage */
+        ReviewPage: {
+            current: components["schemas"]["SourceState"];
+            /** Reviews */
+            reviews: components["schemas"]["ReviewView"][];
+            /** Total */
+            total: number;
+        };
+        /** ReviewView */
+        ReviewView: {
+            /** Actor Id */
+            actor_id: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Actor Role */
+            actor_role: string;
+            /** Conclusion */
+            conclusion: string;
+            /** Contains Simulated */
+            contains_simulated: boolean;
+            /** Created At */
+            created_at: number;
+            evidence: components["schemas"]["ReviewEvidence"];
+            /** Id */
+            id: string;
+            /** Limitations */
+            limitations: string;
+            /** Method */
+            method: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "formal" | "test";
+            /** Sequence */
+            sequence: number;
+            /** Source Record Id */
+            source_record_id: string;
+            /** Status */
+            status: string;
+            /** Test Owner */
+            test_owner: boolean;
+            /** Version Id */
+            version_id: string;
+        };
         /** ScopeChange */
         ScopeChange: {
             /**
@@ -612,6 +864,87 @@ export interface components {
             scope: "formal" | "test";
             /** Username */
             username: string;
+        };
+        /** SourceState */
+        SourceState: {
+            review: components["schemas"]["ReviewView"] | null;
+            /** Source Id */
+            source_id: string;
+            /** Source Record Id */
+            source_record_id: string;
+            /** Status */
+            status: string;
+        };
+        /** SubmissionPage */
+        SubmissionPage: {
+            /** Submissions */
+            submissions: components["schemas"]["SubmissionView"][];
+            /** Total */
+            total: number;
+        };
+        /** SubmissionView */
+        SubmissionView: {
+            /** Analysis Id */
+            analysis_id: string;
+            candidate: components["schemas"]["ResultSummary"];
+            /** Contains Simulated */
+            contains_simulated: boolean;
+            /** Created At */
+            created_at: number;
+            eligibility: components["schemas"]["Eligibility"];
+            /** Evaluation Date */
+            evaluation_date: string;
+            /** Events */
+            events: components["schemas"]["EventView"][];
+            /** Id */
+            id: string;
+            /** Newer Analyses */
+            newer_analyses: boolean;
+            /** Other Versions */
+            other_versions: boolean;
+            /** Previous Id */
+            previous_id: string | null;
+            /** Recommendation Type */
+            recommendation_type: string;
+            /** Rule Version */
+            rule_version: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "formal" | "test";
+            /** Sequence */
+            sequence: number;
+            /** Sku */
+            sku: string;
+            /** Status */
+            status: string;
+            /** Submitter Id */
+            submitter_id: string;
+            /** Test Exercise */
+            test_exercise: boolean;
+            /** Timezone */
+            timezone: string;
+            /** Version Id */
+            version_id: string;
+            /** Window */
+            window: number;
+        };
+        /** SubmitInput */
+        SubmitInput: {
+            /** Analysis Id */
+            analysis_id: string;
+            /** Previous Id */
+            previous_id?: string | null;
+            /** Request Key */
+            request_key: string;
+            /** Sku */
+            sku: string;
+            /**
+             * Window
+             * @enum {integer}
+             */
+            window: 7 | 30;
         };
         /** UploadFile */
         UploadFile: {
@@ -714,6 +1047,16 @@ export interface components {
             unrounded_profit: components["schemas"]["ExactValue"] | null;
             /** Window */
             window: number;
+        };
+        /** WithdrawInput */
+        WithdrawInput: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Request Key */
+            request_key: string;
         };
         /** WorkspaceView */
         WorkspaceView: {
@@ -1275,6 +1618,87 @@ export interface operations {
             };
         };
     };
+    candidate_api_workspaces__scope__analyses__analysis_id__candidates_get: {
+        parameters: {
+            query: {
+                sku: string;
+                window?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateHistory"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
     detail_api_workspaces__scope__analyses__job_id__get: {
         parameters: {
             query?: never;
@@ -1454,6 +1878,404 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    listing_api_workspaces__scope__submissions_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "withdrawn" | "accepted" | "rejected") | null;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    submit_api_workspaces__scope__submissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    submission_api_workspaces__scope__submissions__submission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    decide_api_workspaces__scope__submissions__submission_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    withdraw_api_workspaces__scope__submissions__submission_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Unauthorized */
@@ -2247,6 +3069,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    reviews_api_workspaces__scope__versions__version_id__sources__source_id__reviews_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                version_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    review_api_workspaces__scope__versions__version_id__sources__source_id__reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                version_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Unauthorized */

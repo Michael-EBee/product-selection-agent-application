@@ -12,6 +12,10 @@ export type AnalysisInput = components['schemas']['AnalysisInput'];
 export type WindowResult = components['schemas']['WindowResult'];
 export type ResultDetail = components['schemas']['ResultDetail'];
 export type ContractVersion = NonNullable<components['schemas']['UploadManifest']['contract_version']>;
+export type ReviewInput = components['schemas']['ReviewInput'];
+export type ReviewView = components['schemas']['ReviewView'];
+export type Submission = components['schemas']['SubmissionView'];
+export type CommandResult = components['schemas']['CommandResult'];
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
@@ -44,6 +48,14 @@ export const api = {
   version: (scope: Scope, id: string, signal?: AbortSignal) => request<DataVersion>(`/workspaces/${scope}/versions/${id}`, { signal }),
   records: (scope: Scope, id: string, group: string, offset: number, signal?: AbortSignal) => request<components['schemas']['RecordPage']>(`/workspaces/${scope}/versions/${id}/records/${group}?offset=${offset}`, { signal }),
   contextReports: (scope: Scope, id: string, signal?: AbortSignal) => request<components['schemas']['ContextReportView'][]>(`/workspaces/${scope}/versions/${id}/context-checks`, { signal }),
+  sourceReviews: (scope:Scope, version:string, source:string, offset:number, signal?:AbortSignal) => request<components['schemas']['ReviewPage']>(`/workspaces/${scope}/versions/${version}/sources/${source}/reviews?offset=${offset}`, {signal}),
+  reviewSource: (scope:Scope, version:string, source:string, body:ReviewInput, csrf:string) => write<CommandResult>(`/workspaces/${scope}/versions/${version}/sources/${source}/reviews`, body, csrf),
+  candidateHistory: (scope:Scope, analysis:string, sku:string, window:7|30, offset:number, signal?:AbortSignal) => request<components['schemas']['CandidateHistory']>(`/workspaces/${scope}/analyses/${analysis}/candidates?sku=${encodeURIComponent(sku)}&window=${window}&offset=${offset}`, {signal}),
+  submitCandidate: (scope:Scope, body:components['schemas']['SubmitInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions`, body, csrf),
+  submissions: (scope:Scope, status:string, offset:number, signal?:AbortSignal) => request<components['schemas']['SubmissionPage']>(`/workspaces/${scope}/submissions?offset=${offset}${status ? `&status=${status}` : ''}`, {signal}),
+  submission: (scope:Scope, id:string, signal?:AbortSignal) => request<Submission>(`/workspaces/${scope}/submissions/${id}`, {signal}),
+  withdraw: (scope:Scope, id:string, body:components['schemas']['WithdrawInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/withdraw`, body, csrf),
+  decide: (scope:Scope, id:string, body:components['schemas']['DecisionInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/decide`, body, csrf),
   analyze: (scope: Scope, body: AnalysisInput, csrf: string) => write<Analysis>(`/workspaces/${scope}/analyses`, body, csrf),
   analyses: (scope: Scope, version: string, offset: number, signal?: AbortSignal) => request<components['schemas']['AnalysisPage']>(`/workspaces/${scope}/analyses?version_id=${encodeURIComponent(version)}&offset=${offset}`, { signal }),
   analysis: (scope: Scope, id: string, signal?: AbortSignal) => request<Analysis>(`/workspaces/${scope}/analyses/${id}`, { signal }),

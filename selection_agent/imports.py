@@ -153,6 +153,7 @@ def received_path(settings, scope, version_id, file_id):
 
 
 def version_view(session, version):
+    from .decisions import source_projections
     files = session.scalars(select(Attachment).where(Attachment.version_id == version.id).order_by(Attachment.id)).all()
     report = session.scalar(select(ValidationReport).where(
         ValidationReport.version_id == version.id, ValidationReport.kind == 'static'))
@@ -167,7 +168,7 @@ def version_view(session, version):
         files=[FileView(**{k: getattr(f, k) for k in FileView.model_fields}) for f in files],
         counts=counts, issues=issues, fingerprint=report.context.get('fingerprint') if report else None,
         deferred_skus=sorted({s for p in issues if p['severity'] == 'sku' for s in p['skus']}),
-        sources=[{'values': s.values, 'location': s.location, 'verification': 'pending'} for s in sources])
+        sources=source_projections(session, sources))
 
 
 def recover_receivers(settings, database):

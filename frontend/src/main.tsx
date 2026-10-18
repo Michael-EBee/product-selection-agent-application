@@ -10,6 +10,7 @@ import { en, zh, type Locale, type Messages } from './i18n';
 import 'antd/dist/reset.css';
 import './style.css';
 import { Imports } from './Imports';
+import { SubmissionBoard } from './Decisions';
 
 const queryClient = new QueryClient({ defaultOptions: {
   queries: { retry: false, refetchOnWindowFocus: false }, mutations: { retry: false },
@@ -113,6 +114,7 @@ function Workspace({ identity, t, changeScope, busy, error, expired }: {
         ]} />
       </Card>
       <Imports key={`${identity.username}/${identity.scope}`} identity={identity} t={t} expired={expired} />
+      <SubmissionBoard identity={identity} t={t} expired={expired}/>
       <Card title={t.permissions}>
         <Alert className="feedback" type="info" title={t.availability} />
         <Table pagination={false} size="small" rowKey="action" dataSource={actions.map(action => ({ action,

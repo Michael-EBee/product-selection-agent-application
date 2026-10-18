@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type DataVersion, type Identity, type ImportFile, type ImportIssue, type ContractVersion } from './api';
 import type { Messages } from './i18n';
 import { Analyses } from './Analyses';
+import { SourceReviews } from './Decisions';
 
 const groups = ['products', 'sales', 'inventory', 'costs', 'sources'] as const;
 const active = (v: DataVersion) => ['queued', 'validating'].includes(v.status);
@@ -113,12 +114,7 @@ function VersionDetail({ version, identity, t, expired }: { version: DataVersion
     ]} />
     <Typography.Title level={3}>{t.sources}</Typography.Title>
     <Typography.Paragraph>{t.sourceBoundary}</Typography.Paragraph>
-    <Table rowKey={(_, i) => i!} size="small" dataSource={version.sources} pagination={{ pageSize: 20 }}
-      expandable={{ expandedRowRender: s => <pre>{JSON.stringify(s, null, 2)}</pre> }} columns={[
-      { title: t.sources, render: (_, s) => String((s.values as Record<string, unknown>)?.source_id ?? '') },
-      { title: t.sourceScope, render: (_, s) => { const v = s.values as Record<string, unknown>; return ['system', 'seller', 'market', 'channel'].map(k => String(v[k] ?? '—')).join(' · '); } },
-      { title: t.status, render: () => <Tag>{t.sourcePending}</Tag> },
-    ]} />
+    <SourceReviews version={version} identity={identity} t={t} expired={expired}/>
     {version.status === 'ready' && <>
       <Typography.Title level={3}>{t.normalizedRecords}</Typography.Title>
       <Select value={group} aria-label={t.recordGroup} onChange={value => { setGroup(value); setOffset(0); }}
