@@ -1,9 +1,9 @@
 # 03：已有商品推荐的最小通路
 
-Status: draft
-Triage: needs-triage
-Blocked by: 02
-Execution authorization: 未授予
+Status: claimed
+Triage: ready-for-agent
+Blocked by: 无（02 resolved）
+Execution authorization: 2026-10-18 用户在任务 02 完成后要求“继续”，据当前计划承接 03 本地模拟实现、验证、预检及提交。模型、真实业务数据外发和服务器操作不在范围内。
 
 ## What to build
 
@@ -24,6 +24,8 @@ Execution authorization: 未授予
 对应 AC02–AC06、AC09、AC10。保存手算期望与实际行为，不用实现自己生成的结果充当预期。复杂多批故障与队列竞争在 06 强化，现阶段不声明目标机性能或预测准确率。
 
 ## Comments
+
+2026-10-18：核对干净起点 `fe87b099daf8acce2f3139120aaee840a45b0fdb`，沿用本会话已加载的 ask-matt → implement → tdd。只推进已有商品通路；完整多批／取消／重试竞争留在 06。为已批准日内可售时刻边界增加兼容 v1 的 v2 可选 available_at 字段，不改写既有 v1 数据／合同。
 
 2026-10-17：业务通路实施草案；规则仅引用已批准 PRD，不增加安全库存、权重或利润门槛。
 
