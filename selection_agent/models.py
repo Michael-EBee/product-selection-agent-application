@@ -90,3 +90,38 @@ class ValidationReport(Base):
     created_at: Mapped[int] = mapped_column()
     context: Mapped[dict] = mapped_column(JSON)
     issues: Mapped[list] = mapped_column(JSON)
+
+
+class AnalysisJob(Base):
+    __tablename__ = 'analysis_jobs'
+    __table_args__ = (
+        ForeignKeyConstraint(['version_id', 'scope'], ['data_versions.id', 'data_versions.scope']),
+        UniqueConstraint('id', 'scope'), UniqueConstraint('owner_id', 'scope', 'request_key'),
+        CheckConstraint("status IN ('queued','running','completed','failed')"),
+    )
+    sequence: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36), unique=True)
+    version_id: Mapped[str] = mapped_column(String(36))
+    scope: Mapped[str] = mapped_column(String(16), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey('users.id'))
+    request_key: Mapped[str] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(16))
+    rule_version: Mapped[str] = mapped_column(String(40))
+    context: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[int] = mapped_column()
+    started_at: Mapped[int | None] = mapped_column()
+    finished_at: Mapped[int | None] = mapped_column()
+    failure_code: Mapped[str | None] = mapped_column(String(40))
+    fingerprint: Mapped[str | None] = mapped_column(String(64))
+
+
+class AnalysisResult(Base):
+    __tablename__ = 'analysis_results'
+    __table_args__ = (ForeignKeyConstraint(['analysis_id', 'scope'], ['analysis_jobs.id', 'analysis_jobs.scope']),)
+    analysis_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    sku: Mapped[str] = mapped_column(String, primary_key=True)
+    scope: Mapped[str] = mapped_column(String(16))
+    rank_7: Mapped[int | None] = mapped_column()
+    rank_30: Mapped[int | None] = mapped_column()
+    summary: Mapped[dict] = mapped_column(JSON)
+    detail: Mapped[dict] = mapped_column(JSON)

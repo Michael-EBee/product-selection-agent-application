@@ -7,6 +7,11 @@ export type Workspace = components['schemas']['WorkspaceView'];
 export type DataVersion = components['schemas']['VersionView'];
 export type ImportFile = components['schemas']['UploadFile'];
 export type ImportIssue = components['schemas']['IssueView'];
+export type Analysis = components['schemas']['AnalysisView'];
+export type AnalysisInput = components['schemas']['AnalysisInput'];
+export type WindowResult = components['schemas']['WindowResult'];
+export type ResultDetail = components['schemas']['ResultDetail'];
+export type ContractVersion = NonNullable<components['schemas']['UploadManifest']['contract_version']>;
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
@@ -39,9 +44,29 @@ export const api = {
   version: (scope: Scope, id: string, signal?: AbortSignal) => request<DataVersion>(`/workspaces/${scope}/versions/${id}`, { signal }),
   records: (scope: Scope, id: string, group: string, offset: number, signal?: AbortSignal) => request<components['schemas']['RecordPage']>(`/workspaces/${scope}/versions/${id}/records/${group}?offset=${offset}`, { signal }),
   contextReports: (scope: Scope, id: string, signal?: AbortSignal) => request<components['schemas']['ContextReportView'][]>(`/workspaces/${scope}/versions/${id}/context-checks`, { signal }),
-  async upload(scope: Scope, entries: { file: File; kind: ImportFile['kind'] }[], csrf: string): Promise<DataVersion> {
+  analyze: (scope: Scope, body: AnalysisInput, csrf: string) => write<Analysis>(`/workspaces/${scope}/analyses`, body, csrf),
+  analyses: (scope: Scope, version: string, offset: number, signal?: AbortSignal) => request<components['schemas']['AnalysisPage']>(`/workspaces/${scope}/analyses?version_id=${encodeURIComponent(version)}&offset=${offset}`, { signal }),
+  analysis: (scope: Scope, id: string, signal?: AbortSignal) => request<Analysis>(`/workspaces/${scope}/analyses/${id}`, { signal }),
+  analysisResults: (scope: Scope, id: string, window: 7 | 30, offset: number, signal?: AbortSignal) => request<components['schemas']['ResultsPage']>(`/workspaces/${scope}/analyses/${id}/results?window=${window}&offset=${offset}`, { signal }),
+  analysisSku: (scope: Scope, id: string, sku: string, signal?: AbortSignal) => request<ResultDetail>(`/workspaces/${scope}/analyses/${id}/sku?sku=${encodeURIComponent(sku)}`, { signal }),
+  async analysisProducts(scope: Scope, version: string, signal?: AbortSignal) {
+    const choices = new Map<string, string>();
+    let offset = 0;
+    while (true) {
+      const page = await api.records(scope, version, 'products', offset, signal);
+      for (const row of page.records) {
+        const v = row.values as Record<string, unknown>;
+        if (v.listing_status !== 'new') choices.set(String(v.sku), String(v.title ?? v.sku));
+      }
+      offset += page.records.length;
+      if (offset >= page.total) break;
+      if (!page.records.length) throw new ApiError(503, 'storage_unavailable');
+    }
+    return Array.from(choices, ([sku, title]) => ({ sku, title }));
+  },
+  async upload(scope: Scope, entries: { file: File; kind: ImportFile['kind'] }[], csrf: string, contract: ContractVersion = 'selection-input-v1'): Promise<DataVersion> {
     const path = `/workspaces/${scope}/versions`;
-    const version = await write<DataVersion>(path, { files: entries.map(({ file, kind }) => ({ name: file.name, size: file.size, kind })) }, csrf);
+    const version = await write<DataVersion>(path, { contract_version: contract, files: entries.map(({ file, kind }) => ({ name: file.name, size: file.size, kind })) }, csrf);
     for (let i = 0; i < entries.length; i++) {
       await request(`${path}/${version.id}/files/${version.files[i].id}`, { method: 'PUT',
         headers: { 'Content-Type': 'application/octet-stream', 'X-CSRF-Token': csrf }, body: entries[i].file });

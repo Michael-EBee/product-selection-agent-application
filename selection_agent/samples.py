@@ -45,23 +45,23 @@ def sample_data(skus=1, days=30):
     return groups
 
 
-def write_csv_files(directory, groups):
+def write_csv_files(directory, groups, fields=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    for group, fields in FIELDS.items():
+    for group, columns in (fields or FIELDS).items():
         with (directory / f'{group}.csv').open('w', encoding='utf-8', newline='') as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer = csv.DictWriter(stream, fieldnames=columns)
             writer.writeheader()
             writer.writerows(groups[group])
 
 
-def write_workbook(path, groups):
+def write_workbook(path, groups, fields=None):
     workbook = Workbook(write_only=True)
-    for group, fields in FIELDS.items():
+    for group, columns in (fields or FIELDS).items():
         ws = workbook.create_sheet(SHEETS[group])
-        ws.append(fields)
+        ws.append(columns)
         for row in groups[group]:
-            ws.append([row.get(f) or None for f in fields])
+            ws.append([row.get(f) or None for f in columns])
     workbook.save(path)
 
 

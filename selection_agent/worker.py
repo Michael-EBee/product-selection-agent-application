@@ -1,4 +1,4 @@
-"""One supervised process handles import validation. No model/network calls."""
+"""One supervised process handles imports and analyses. No model/network calls."""
 import hashlib
 import os
 import time
@@ -7,7 +7,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from .db import Database
-from .models import DataVersion, Attachment, InputRecord, ValidationReport
+from .models import DataVersion, Attachment, InputRecord, ValidationReport, AnalysisJob
 from .imports import attachment_path
 from .import_validation import parse_files, static_report, FileProblem, issue, input_fingerprint
 
@@ -32,6 +32,9 @@ def serve(settings, once=False):
         recover_validations(settings)
         while True:
             worked = run_once(settings)
+            if not worked:
+                from .analyses import run_analysis_once
+                worked = run_analysis_once(settings)
             if once:
                 return
             if not worked:
@@ -45,6 +48,8 @@ def recover_validations(settings):
             for version in session.scalars(select(DataVersion).where(DataVersion.status == 'validating')):
                 version.status, version.failure_code = 'failed', 'VALIDATION_INTERRUPTED'
                 version.finished_at = int(time.time())
+            for job in session.scalars(select(AnalysisJob).where(AnalysisJob.status == 'running')):
+                job.status, job.failure_code, job.finished_at = 'failed', 'ANALYSIS_INTERRUPTED', int(time.time())
     finally:
         database.engine.dispose()
 
@@ -59,6 +64,7 @@ def run_once(settings):
                 return False
             version.status, version.started_at = 'validating', int(time.time())
             version_id, scope = version.id, version.scope
+            contract_version = version.contract_version
             files = [{'name': f.name, 'kind': f.kind, 'sha256': f.sha256,
                       'path': attachment_path(settings, scope, version_id, f.id)}
                      for f in session.scalars(select(Attachment).where(Attachment.version_id == version_id))]
@@ -68,7 +74,7 @@ def run_once(settings):
                 with f['path'].open('rb') as stream:
                     if hashlib.file_digest(stream, 'sha256').hexdigest() != f['sha256']:
                         raise FileProblem('INTEGRITY', {'file': f['name']})
-            groups = parse_files(files)
+            groups = parse_files(files, contract_version)
             problems = static_report(groups, {f['name'] for f in files if f['kind'] == 'attachment'})
             fingerprint = input_fingerprint(groups)
             state, failure = ('invalid', None) if any(p['severity'] == 'file' for p in problems) else ('ready', None)

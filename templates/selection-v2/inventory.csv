@@ -1,0 +1,3 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,record_type,location,snapshot_at,quantity,sellable_quantity,goods_scope,coverage_refs,batch_id,stock_ref,arrival_date,available_date,plan_basis,adjustment_at,adjustment_quantity,adjustment_basis,available_at
+I-0001,SIM-SOURCE,simulated,,SIMULATED/I-0001,SIMULATED fixed text mapping v1,,0001,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0001-A,SIM-SHARED-BATCH,,,,,,,,
+SIM-TIMESTAMP-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0001,SIMULATED fixed text mapping v1,,0001,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0001-A,SIM-SHARED-BATCH,I-0001,,,SIMULATED intraday example,,,,2026-10-22T12:00:00+11:00

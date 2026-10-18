@@ -13,7 +13,7 @@ from defusedxml.common import DefusedXmlException
 from openpyxl import load_workbook
 from xml.etree.ElementTree import ParseError
 
-from .import_contract import (FIELDS, SHEETS, MAX_ROWS, MAX_TEXT, REQUIRED, ENUMS,
+from .import_contract import (FIELDS, FIELDS_V2, SHEETS, MAX_ROWS, MAX_TEXT, REQUIRED, ENUMS,
                               DATES, TIMESTAMPS, INTEGERS, DECIMALS, NATURES)
 
 
@@ -28,15 +28,16 @@ def issue(code, row=None, field='', severity='sku', skus=None):
             'field': field, 'location': row['location'] if row else {}}
 
 
-def parse_files(files):
+def parse_files(files, contract_version='selection-input-v1'):
     """Iterate CSV / XLSX rows, retaining every row up to explicit fail-closed limits."""
     groups = {g: [] for g in FIELDS}
+    fields = FIELDS_V2 if contract_version == 'selection-input-v2' else FIELDS
     seen_groups = []
 
     def consume(group, rows, filename, sheet=''):
         seen_groups.append(group)
         header = next(rows, None)
-        if header is None or list(header) != FIELDS[group]:
+        if header is None or list(header) != fields[group]:
             raise FileProblem('HEADER', {'file': filename, 'sheet': sheet, 'row': 1})
         for number, cells in enumerate(rows, 2):
             loc = {'file': filename, 'sheet': sheet, 'row': number}
@@ -92,7 +93,7 @@ def parse_files(files):
                                 if match:
                                     for character in match[1]:
                                         column = column * 26 + ord(character) - ord('A') + 1
-                                    if column > max(map(len, FIELDS.values())) or int(match[2]) > MAX_ROWS + 1:
+                                    if column > max(map(len, fields.values())) or int(match[2]) > MAX_ROWS + 1:
                                         raise FileProblem('DIMENSION_LIMIT')
                             element.clear()
             with f['path'].open('rb') as original:
@@ -171,10 +172,10 @@ def static_report(groups, attachment_names):
                     add('VALUE', row, field)
             try:
                 natures = json.loads(v['field_natures'] or '{}')
-                if not isinstance(natures, dict) or any(k not in FIELDS[group] or n not in NATURES for k, n in natures.items()):
+                if not isinstance(natures, dict) or any(k not in v or n not in NATURES for k, n in natures.items()):
                     raise ValueError()
-                row['field_natures'] = {k: natures.get(k, v['nature']) for k in FIELDS[group] if v[k] is not None}
-                for field in ('arrival_date', 'available_date'):
+                row['field_natures'] = {k: natures.get(k, v['nature']) for k in v if v[k] is not None}
+                for field in ('arrival_date', 'available_date', 'available_at'):
                     if v.get(field) and row['field_natures'][field] not in {'simulated', 'plan'}:
                         add('PLAN_NATURE', row, field)
                 fact_fields = ('quantity', 'sales_date') if group == 'sales' else (
@@ -244,6 +245,8 @@ def static_report(groups, attachment_names):
         v = row['values']
         qty = int(v['quantity'])
         if v['record_type'] == 'stock':
+            if v.get('available_at'):
+                add('VALUE', row, 'available_at')
             for field in ('snapshot_at', 'sellable_quantity', 'goods_scope', 'coverage_refs'):
                 if not v[field]:
                     add('STOCK_REQUIRED', row, field)
@@ -284,7 +287,7 @@ def static_report(groups, attachment_names):
                     add('PLAN_ALLOCATION', row, 'quantity')
             if not v['plan_basis']:
                 add('PLAN_BASIS', row, 'plan_basis')
-            if not v['available_date']:
+            if not v['available_date'] and not v.get('available_at'):
                 add('AVAILABLE_UNKNOWN', row, 'available_date', 'warning')
             if v['available_date'] and v['arrival_date'] and v['available_date'] < v['arrival_date']:
                 add('DATE_ORDER', row, 'available_date')

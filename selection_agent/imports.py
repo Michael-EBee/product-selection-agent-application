@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
-from .import_contract import CONTRACT_VERSION, FIELDS, MAX_BYTES
+from .import_contract import FIELDS, MAX_BYTES
 from .models import DataVersion, Attachment, InputRecord, ValidationReport
 
 Scope = Literal['formal', 'test']
@@ -44,6 +44,7 @@ class UploadFile(BaseModel):
 class UploadManifest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     files: list[UploadFile] = Field(min_length=1, max_length=20)
+    contract_version: Literal['selection-input-v1', 'selection-input-v2'] = 'selection-input-v1'
 
 
 class FileView(BaseModel):
@@ -201,8 +202,13 @@ def register_import_routes(app, settings, database, authorize):
         with Session(database.engine) as session:
             authorize(request, session, scope)
         directory = Path(__file__).resolve().parent.parent / 'templates' / 'selection-v1'
+        second_version = name.startswith('v2-')
+        if second_version:
+            directory = directory.parent / 'selection-v2'
+            name = name[3:]
         if name == 'guide.md':
-            return FileResponse(directory.parent.parent / 'docs' / 'import-contract-v1.md', filename='field-contract.md', media_type='text/plain; charset=utf-8')
+            guide = 'import-contract-v2.md' if second_version else 'import-contract-v1.md'
+            return FileResponse(directory.parent.parent / 'docs' / guide, filename='field-contract.md', media_type='text/plain; charset=utf-8')
         if name in {'template.xlsx', 'simulated.xlsx'}:
             path = directory / 'blank' / name if name == 'template.xlsx' else directory / name
             return FileResponse(path, filename=name, media_type='application/octet-stream')
@@ -215,6 +221,8 @@ def register_import_routes(app, settings, database, authorize):
                 archive.write(directory / f'{group}.csv', f'{group}.csv')
             archive.write(directory.parent / 'README.md' if directory.name == 'blank' else directory / 'README.md', 'README.md')
             archive.write(Path(__file__).resolve().parent.parent / 'docs' / 'import-contract-v1.md', 'field-contract.md')
+            if second_version:
+                archive.write(Path(__file__).resolve().parent.parent / 'docs' / 'import-contract-v2.md', 'timestamp-extension.md')
         return Response(content.getvalue(), media_type='application/zip',
                         headers={'Content-Disposition': f'attachment; filename="{name}"'})
 
@@ -232,7 +240,7 @@ def register_import_routes(app, settings, database, authorize):
             if shutil.disk_usage(settings.data_dir).free < settings.import_reserve_bytes + size:
                 raise HTTPException(503, 'storage_full')
             version = DataVersion(id=str(uuid4()), scope=scope, uploader_id=user.id, status='receiving',
-                                  contract_version=CONTRACT_VERSION, created_at=int(time.time()))
+                                  contract_version=body.contract_version, created_at=int(time.time()))
             session.add(version)
             session.flush()
             for entry in body.files:
@@ -382,7 +390,7 @@ def register_import_routes(app, settings, database, authorize):
 
     @app.post('/api/workspaces/{scope}/versions/{version_id}/context-checks', response_model=ContextReportView, status_code=201)
     def context_check(scope: Scope, version_id: str, body: EvaluationContext, request: Request):
-        from .evaluation_inputs import check_context
+        from .evaluation_inputs import check_context, INPUT_CONTEXT_VERSION
         with Session(database.engine) as session:
             authorize(request, session, scope, 'analyze')
             version = get_version(session, scope, version_id)
@@ -398,7 +406,8 @@ def register_import_routes(app, settings, database, authorize):
             report = session.scalar(select(ValidationReport).where(ValidationReport.version_id == version.id,
                                                                  ValidationReport.kind == 'static'))
             static_issues = report.issues
-        context = body.model_dump(mode='json') | {'contract_version': CONTRACT_VERSION, 'rule_version': 'input-context-v1'}
+            contract_version = version.contract_version
+        context = body.model_dump(mode='json') | {'contract_version': contract_version, 'rule_version': INPUT_CONTEXT_VERSION}
         problems = check_context(groups, context, static_issues)
         with database.write() as session:
             authorize(request, session, scope, 'analyze')

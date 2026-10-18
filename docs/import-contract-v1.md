@@ -113,4 +113,4 @@
 - 具体评估条件：HISTORY_SOURCE、HISTORY_SCOPE、HISTORY_INCOMPLETE、DEMAND_FACTOR、STARTING_STOCK、STARTING_STOCK_CONFLICT、PLAN_STARTING_STOCK、PLAN_ALLOCATION_CONTEXT、COST_WINDOW、STORAGE_WINDOW。
 - 操作／状态：upload_too_large、upload_state、upload_incomplete、receive_interrupted、storage_full、version_not_ready、file_not_available、action_forbidden、duplicate_filename。接收失败原因另存 RECEIVE_INTERRUPTED／UPLOAD_SIZE／STORAGE_FULL；校验失败另存 VALIDATION_FAILED／VALIDATION_INTERRUPTED。
 
-`ready` 只代表静态可分析，不代表全部 SKU 可算。`POST .../context-checks` 必须明确 evaluation_date、timezone、skus、逐 SKU history_sources 和 assumptions（new SKU 的 value／basis／nature），绑定合同及 input-context-v1，另存不可变报告；GET 可回看。改变任一条件重新检查，不能将旧报告无条件复用。没有实际调用模型、读取真实业务文件或验证目标服务器。
+`ready` 只代表静态可分析，不代表全部 SKU 可算。`POST .../context-checks` 必须明确 evaluation_date、timezone、skus、逐 SKU history_sources 和 assumptions（new SKU 的 value／basis／nature），绑定合同及检查规则，另存不可变报告；GET 可回看。任务 02 的历史规则为 input-context-v1；任务 03 新检查用 input-context-v2，兼容本字段合同并新增日内时刻边界，旧报告不改写。改变任一条件重新检查，不能将旧报告无条件复用。没有实际调用模型、读取真实业务文件或验证目标服务器。

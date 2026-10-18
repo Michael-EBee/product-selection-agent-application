@@ -1,6 +1,6 @@
 # 库存选品工作台
 
-当前提供账号／用途基础和任务 02 固定五组模板导入：私有原件、独立数据版本、静态问题报告及另存的评估条件检查。推荐、来源核验操作、情景及审批尚未实现；权限表仅说明角色授权。
+当前提供账号／用途、五组模板导入及任务 03 已有商品推荐：独立数据版本、问题报告、7／30 天销量和七项费用、精确依据与固定历史。来源核验操作、新上架推荐、情景及审批尚未实现；权限表仅说明角色授权。
 
 技术方向：FastAPI + SQLite + React / TypeScript + Vite + Ant Design。任务与验收见 [.scratch/selection-agent/plan.md](.scratch/selection-agent/plan.md)。
 
@@ -26,19 +26,21 @@ Pop-Location
 
 访问 <http://127.0.0.1:8000>。默认运行数据在忽略的 runtime 目录。seed-demo 仅可用于空数据库，已有账号时拒绝覆盖；重复执行 migrate 不删除账号或会话。
 
-另开同目录 PowerShell 运行导入 worker（与 Web 使用同一个 SELECTION_DATA_DIR）：
+另开同目录 PowerShell 运行导入／分析 worker（与 Web 使用同一个 SELECTION_DATA_DIR）：
 
 ```powershell
 .\.venv\Scripts\python.exe -m selection_agent.cli worker
 ```
 
-Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止同目录重复启动。没有 worker 时上传会停在待校验，不能显示成通过。worker 重启把校验中断标为失败，保留原件；Web 重启把未完成接收标为中断，不自动合并续传。`worker --once` 处理一个待校验版本供维护／测试使用。
+Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止同目录重复启动。没有 worker 时上传／分析会排队。worker 重启把正在校验或计算的任务标为中断失败，保留原件及已完成结果；Web 重启把未完成接收标为中断。`worker --once` 优先处理一个待校验版本，没有待校验版本时处理一个分析。完整心跳、分批、取消及重试在任务 06 验证。
 
 从页面下载固定 XLSX 或五组 CSV 空模板／明确模拟样本，填好五组后一次上传，可附私有来源文件。模板说明见 [templates/selection-v1/README.md](templates/selection-v1/README.md)，完整字段、条件和阈值见 [docs/import-contract-v1.md](docs/import-contract-v1.md)。总上限 10,000,000 字节包含附件；真实业务样本尚未验证。样本评估示例为 2026-10-16，不自动用运行机器的今天套用。
 
 版本静态可分析不代表全部 SKU 可算，更不代表来源已核验。每版有原始定位、来源范围、字段性质、暂缓 SKU、实际保存字节及 SHA-256。相同文件重新上传仍是新版本；补正须完整重传，历史保持不变。失败版本不提供可供分析的规范记录。默认导入保留 50MB 磁盘余量，空间不足拒绝新写，不删除历史。
 
-任务 02 提供评估前检查 API，尚未开放推荐发起界面：`POST /api/workspaces/{scope}/versions/{id}/context-checks`，需本会话 Origin／CSRF／分析权限，明确 `evaluation_date`、IANA `timezone`、`skus`、逐 SKU 的 `history_sources` 与 `assumptions`。新上架需求系数结构为 `value`、`basis`、`nature`。报告绑定完整条件、合同和规则版本，可用 GET 同路径回看；更改日期、范围或假设必须重新检查。此接口只校验覆盖，不生成销量／利润。
+在静态可分析的版本页选择评估日、IANA 时区、已有 SKU 及历史来源，发起分析；默认看 30 天，可切换 7 天。点商品查看七项费用、可展开的精确分数、30 日轨迹及原始依据。用 v1 模拟样本、2026-10-16／Australia/Sydney／SIM-SOURCE 可复现 30 天销量 58、利润 AUD 492.00。日期不自动取今天。窗口为独立结果，不能相加；来源仍待核验，构造输入及结果明确标记模拟。
+
+日内可售时刻使用兼容扩展 [selection-input-v2](docs/import-contract-v2.md)，界面选择“包含日内时刻”后下载对应模板；v1 默认及历史不变。计算规则、持久任务和 API 见 [已有商品分析](docs/existing-product-analysis.md)。评估前检查 API `POST /api/workspaces/{scope}/versions/{id}/context-checks` 仍可独立使用，明确 `evaluation_date`、`timezone`、`skus`、逐 SKU `history_sources` 与 `assumptions`；只检查条件，不生成推荐。
 
 演示账号为 `demo_selector`、`demo_supervisor`、`demo_owner`，均只获测试用途。**演示假密码统一为 `DEMO_ONLY_Local_Test_123`，仅用于本机模拟演示，不能作为真实账号凭据。** 最后一个账号在测试用途具有所有者权限，仍记录同一个实际账号。应用不提供公开注册或浏览器角色修改。
 
@@ -57,7 +59,7 @@ Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止�
 
 需要前端热更新时，在启动后端前设置 `SELECTION_PUBLIC_ORIGIN=http://127.0.0.1:5173`，在 frontend 执行 `npm run dev`，从 5173 访问；Vite 将 `/api` 代理到 8000。浏览器 Origin 必须与配置相同，禁止用关闭来源检查的方式处理地址不一致。
 
-SQLite 使用回滚日志。当前链接版本 3.43.1 不启用 WAL；Web、worker、迁移与维护命令均复用连接工厂，在每个新连接开启外键。迁移为 Alembic 版本 0002，可从原账号库升级，不重建历史；本卡不提供破坏性 downgrade，完整备份恢复在后续任务验证。
+SQLite 使用回滚日志。当前链接版本 3.43.1 不启用 WAL；Web、worker、迁移与维护命令均复用连接工厂，在每个新连接开启外键。迁移为 Alembic 版本 0003，新增分析任务与结果，可从原账号／导入库升级，不重建历史；本卡不提供破坏性 downgrade，完整备份恢复在后续任务验证。
 
 ## 验证与契约
 
@@ -96,4 +98,4 @@ npm run test:e2e
 
 导入新增依赖审查见 [dependencies-02.md](.scratch/selection-agent/dependencies-02.md)，本地实现证据见 [acceptance-02.md](.scratch/selection-agent/acceptance-02.md)。
 
-当前没有模型配置、Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.06MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。
+当前没有模型配置、Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.08MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。

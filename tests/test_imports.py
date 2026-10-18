@@ -16,12 +16,13 @@ from selection_agent.db import Database, migrate
 from tests.test_session import ORIGIN, PASSWORD
 
 
-def csv_payload(groups):
+def csv_payload(groups, fields=None):
     from selection_agent.import_contract import FIELDS
+    fields = fields or FIELDS
     files = []
     for group, rows in groups.items():
         stream = io.StringIO(newline='')
-        writer = csv.DictWriter(stream, fieldnames=FIELDS[group])
+        writer = csv.DictWriter(stream, fieldnames=fields[group])
         writer.writeheader()
         writer.writerows(rows)
         files.append((f'{group}.csv', group, stream.getvalue().encode('utf-8')))
@@ -39,9 +40,11 @@ def setup(tmp_path, **options):
     return settings, client
 
 
-def upload(client, files, scope='formal'):
-    response = client.post(f'/api/workspaces/{scope}/versions', json={'files': [
-        {'name': name, 'size': len(content), 'kind': kind} for name, kind, content in files]})
+def upload(client, files, scope='formal', contract_version='selection-input-v1'):
+    body = {'files': [{'name': name, 'size': len(content), 'kind': kind} for name, kind, content in files]}
+    if contract_version != 'selection-input-v1':
+        body['contract_version'] = contract_version
+    response = client.post(f'/api/workspaces/{scope}/versions', json=body)
     assert response.status_code == 201, response.text
     version = response.json()
     for attachment, (_, _, content) in zip(version['files'], files):

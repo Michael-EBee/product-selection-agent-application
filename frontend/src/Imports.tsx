@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Descriptions, Pagination, Select, Space, Spin, Table, Tag, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, type DataVersion, type Identity, type ImportFile, type ImportIssue } from './api';
+import { api, ApiError, type DataVersion, type Identity, type ImportFile, type ImportIssue, type ContractVersion } from './api';
 import type { Messages } from './i18n';
+import { Analyses } from './Analyses';
 
 const groups = ['products', 'sales', 'inventory', 'costs', 'sources'] as const;
 const active = (v: DataVersion) => ['queued', 'validating'].includes(v.status);
@@ -14,6 +15,8 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<string>();
   const [mode, setMode] = useState<'workbook' | 'csv'>('workbook');
+  const [contract, setContract] = useState<ContractVersion>('selection-input-v1');
+  const templatePrefix = contract === 'selection-input-v2' ? 'v2-' : '';
   const [files, setFiles] = useState<Partial<Record<ImportFile['kind'], File[]>>>({});
   const listing = useQuery({ queryKey: [...key, 'list', offset], queryFn: ({ signal }) => api.versions(scope, offset, signal),
     refetchInterval: query => query.state.data?.versions.some(active) ? 1000 : false });
@@ -22,7 +25,7 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
     refetchInterval: query => query.state.data && active(query.state.data) ? 1000 : false });
   const upload = useMutation({ mutationFn: () => api.upload(scope,
     [...(mode === 'workbook' ? ['workbook'] as const : groups), 'attachment' as const].flatMap(kind =>
-      (files[kind] ?? []).map(file => ({ kind, file }))), identity.csrf_token),
+      (files[kind] ?? []).map(file => ({ kind, file }))), identity.csrf_token, contract),
     onSuccess: version => { setSelected(version.id); setOffset(0); },
     onSettled: () => { void cache.invalidateQueries({ queryKey: key }); } });
   const error = upload.error ?? listing.error ?? detail.error;
@@ -39,13 +42,17 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
     <Card className="feedback" title={t.dataVersions}>
       <Typography.Paragraph>{t.importBoundary}</Typography.Paragraph>
       <Space wrap>
-        <a href={`/api/workspaces/${scope}/templates/template.xlsx`}>{t.xlsxTemplate}</a>
-        <a href={`/api/workspaces/${scope}/templates/csv.zip`}>{t.csvTemplate}</a>
-        <a href={`/api/workspaces/${scope}/templates/simulated.xlsx`}>{t.simulatedXlsx}</a>
-        <a href={`/api/workspaces/${scope}/templates/simulated-csv.zip`}>{t.simulatedCsv}</a>
-        <a href={`/api/workspaces/${scope}/templates/guide.md`}>{t.fieldGuide}</a>
+        <a href={`/api/workspaces/${scope}/templates/${templatePrefix}template.xlsx`}>{t.xlsxTemplate}</a>
+        <a href={`/api/workspaces/${scope}/templates/${templatePrefix}csv.zip`}>{t.csvTemplate}</a>
+        <a href={`/api/workspaces/${scope}/templates/${templatePrefix}simulated.xlsx`}>{t.simulatedXlsx}</a>
+        <a href={`/api/workspaces/${scope}/templates/${templatePrefix}simulated-csv.zip`}>{t.simulatedCsv}</a>
+        <a href={`/api/workspaces/${scope}/templates/${templatePrefix}guide.md`}>{t.fieldGuide}</a>
       </Space>
       {identity.permissions.includes('import') && <div className="feedback">
+        <label>{t.dateInputMode} <Select aria-label={t.dateInputMode} value={contract} disabled={upload.isPending}
+          onChange={value => { setContract(value); setFiles({}); }} options={[
+            { value:'selection-input-v1',label:t.dateOnly },{ value:'selection-input-v2',label:t.intradayTimes },
+          ]} /></label>
         <Select aria-label={t.importFormat} value={mode} disabled={upload.isPending} onChange={value => { setMode(value); setFiles({}); }}
           options={[{ value: 'workbook', label: 'XLSX' }, { value: 'csv', label: 'CSV (UTF-8)' }]} />
         <div key={mode}>{mode === 'workbook' ? picker('workbook') : groups.map(picker)}{picker('attachment')}</div>
@@ -61,7 +68,7 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
       <Pagination current={offset / 20 + 1} pageSize={20} total={listing.data?.total ?? 0} showSizeChanger={false}
         onChange={page => setOffset((page - 1) * 20)} />
     </Card>
-    {selected && (detail.isPending ? <Spin /> : detail.data && <VersionDetail key={selected} version={detail.data} identity={identity} t={t} />)}
+    {selected && (detail.isPending ? <Spin /> : detail.data && <VersionDetail key={selected} version={detail.data} identity={identity} t={t} expired={expired} />)}
   </>;
 }
 
@@ -74,7 +81,7 @@ function Issues({ issues, t }: { issues: ImportIssue[]; t: Messages }) {
   ]} />;
 }
 
-function VersionDetail({ version, identity, t }: { version: DataVersion; identity: Identity; t: Messages }) {
+function VersionDetail({ version, identity, t, expired }: { version: DataVersion; identity: Identity; t: Messages; expired: () => void }) {
   const [group, setGroup] = useState<string>('products');
   const [offset, setOffset] = useState(0);
   const scope = identity.scope;
@@ -83,7 +90,7 @@ function VersionDetail({ version, identity, t }: { version: DataVersion; identit
     queryFn: ({ signal }) => api.records(scope, version.id, group, offset, signal) });
   const reports = useQuery({ queryKey: [...key, 'context'],
     queryFn: ({ signal }) => api.contextReports(scope, version.id, signal) });
-  return <Card className="feedback" title={`${t.version}: ${version.id}`}>
+  return <><Card className="feedback" title={`${t.version}: ${version.id}`}>
     <Alert className="feedback" type={version.status === 'ready' ? 'info' : version.status === 'invalid' || version.status === 'failed' || version.status === 'interrupted' ? 'error' : 'warning'}
       title={`${t[version.status as keyof Messages] ?? version.status} · ${t[scope]}`}
       description={version.status === 'ready' ? t.contextBoundary : version.failure_code ?? t.pendingValidation} />
@@ -131,5 +138,5 @@ function VersionDetail({ version, identity, t }: { version: DataVersion; identit
     {reports.data?.map(r => <Card key={r.id} title={r.id} className="feedback">
       <pre>{JSON.stringify(r.context, null, 2)}</pre><Issues issues={r.issues} t={t} />
     </Card>)}
-  </Card>;
+  </Card>{version.status === 'ready' && <Analyses version={version} identity={identity} t={t} expired={expired} />}</>;
 }

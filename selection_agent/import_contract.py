@@ -11,6 +11,7 @@ FIELDS = {
     'costs': COMMON + 'sku item original_value currency original_unit aud_amount fx_rate fx_source fx_date valid_from valid_to warehouse_scope basis tax_basis net_basis'.split(),
     'sources': COMMON + 'system report provider seller market channel timezone period_start period_end snapshot_at exported_at declaration attachment_name mapping_version field_mapping scope_note completeness'.split(),
 }
+FIELDS_V2 = FIELDS | {'inventory': FIELDS['inventory'] + ['available_at']}
 SHEETS = dict(zip(FIELDS, ['商品', '日销量', '库存与供应', '成本', '来源']))
 NATURES = {'simulated', 'actual', 'plan'}
 COST_ITEMS = {'p', 'c_buy', 'c_inbound', 'c_commission', 'c_fba', 'c_ad', 'c_return', 'w'}
@@ -29,6 +30,6 @@ ENUMS = {
     'declaration': {'simulated', 'business', 'estimate'}, 'completeness': {'complete', 'partial', 'unknown'},
 }
 DATES = {'sales_date', 'arrival_date', 'available_date', 'valid_from', 'valid_to', 'fx_date', 'period_start', 'period_end'}
-TIMESTAMPS = {'snapshot_at', 'exported_at', 'adjustment_at'}
+TIMESTAMPS = {'snapshot_at', 'exported_at', 'adjustment_at', 'available_at'}
 INTEGERS = {'quantity', 'sellable_quantity', 'adjustment_quantity'}
 DECIMALS = {'original_value', 'aud_amount', 'fx_rate'}
