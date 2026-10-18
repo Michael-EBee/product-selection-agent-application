@@ -363,6 +363,11 @@ export interface components {
             supply: components["schemas"]["ExactValue"] | null;
             unmet: components["schemas"]["ExactValue"] | null;
         };
+        /** DemandBasis */
+        DemandBasis: {
+            factor: components["schemas"]["DemandFactor"] | null;
+            source_daily_rate: components["schemas"]["ExactValue"] | null;
+        };
         /** DemandFactor */
         DemandFactor: {
             /** Basis */
@@ -426,6 +431,41 @@ export interface components {
             /** Sha256 */
             sha256: string | null;
         };
+        /** HistoryPeriod */
+        HistoryPeriod: {
+            /** Complete */
+            complete: boolean;
+            /** End */
+            end: string;
+            /** Invalid Records */
+            invalid_records: string[];
+            /** Missing Dates */
+            missing_dates: string[];
+            observed_sales: components["schemas"]["ExactValue"] | null;
+            sales: components["schemas"]["ExactValue"] | null;
+            /** Start */
+            start: string;
+            /** Uncovered Dates */
+            uncovered_dates: string[];
+        };
+        /** HistoryReference */
+        HistoryReference: {
+            change_percent: components["schemas"]["ExactValue"] | null;
+            /** Change Reason */
+            change_reason: string | null;
+            change_units: components["schemas"]["ExactValue"] | null;
+            /** Cutoff */
+            cutoff: string;
+            previous_week: components["schemas"]["HistoryPeriod"];
+            recent_week: components["schemas"]["HistoryPeriod"];
+            /** Sources */
+            sources: {
+                [key: string]: unknown;
+            }[];
+            thirty_days: components["schemas"]["HistoryPeriod"];
+            /** Timezone */
+            timezone: string;
+        };
         /** IssueView */
         IssueView: {
             /** Code */
@@ -473,10 +513,24 @@ export interface components {
         /** ResultDetail */
         ResultDetail: {
             daily_rate: components["schemas"]["ExactValue"] | null;
+            demand_basis?: components["schemas"]["DemandBasis"] | null;
             /** Evidence */
             evidence: {
                 [key: string]: unknown;
             }[];
+            history_reference?: components["schemas"]["HistoryReference"] | null;
+            /** Inventory Summary */
+            inventory_summary?: {
+                [key: string]: unknown;
+            }[];
+            /** Listing Status */
+            listing_status?: string | null;
+            /**
+             * Recommendation Type
+             * @default listed
+             * @enum {string}
+             */
+            recommendation_type: "listed" | "new";
             /** Sku */
             sku: string;
             /** Supply Dates */
@@ -498,6 +552,14 @@ export interface components {
         };
         /** ResultSummary */
         ResultSummary: {
+            /** Listing Status */
+            listing_status?: string | null;
+            /**
+             * Recommendation Type
+             * @default listed
+             * @enum {string}
+             */
+            recommendation_type: "listed" | "new";
             /** Sku */
             sku: string;
             /** Title */
@@ -1295,6 +1357,7 @@ export interface operations {
             query?: {
                 window?: number;
                 offset?: number;
+                kind?: "listed" | "new";
             };
             header?: never;
             path: {

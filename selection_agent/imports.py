@@ -202,6 +202,11 @@ def register_import_routes(app, settings, database, authorize):
         with Session(database.engine) as session:
             authorize(request, session, scope)
         directory = Path(__file__).resolve().parent.parent / 'templates' / 'selection-v1'
+        if name.startswith('mixed-'):
+            name = name[6:]
+            if name not in {'simulated.xlsx', 'simulated-csv.zip'}:
+                raise HTTPException(404, 'not_found')
+            directory = directory.parent / 'recommendations-demo'
         second_version = name.startswith('v2-')
         if second_version:
             directory = directory.parent / 'selection-v2'

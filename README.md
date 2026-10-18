@@ -1,6 +1,6 @@
 # 库存选品工作台
 
-当前提供账号／用途、五组模板导入及任务 03 已有商品推荐：独立数据版本、问题报告、7／30 天销量和七项费用、精确依据与固定历史。来源核验操作、新上架推荐、情景及审批尚未实现；权限表仅说明角色授权。
+当前提供账号／用途、五组模板导入及两类商品推荐：已有商品销售优先级与待验证的新上架候选，含 7／30 天结果、七项费用、独立排名、历史滚动周、精确依据与固定历史。来源核验操作、情景及审批尚未实现；权限表仅说明角色授权。
 
 技术方向：FastAPI + SQLite + React / TypeScript + Vite + Ant Design。任务与验收见 [.scratch/selection-agent/plan.md](.scratch/selection-agent/plan.md)。
 
@@ -38,9 +38,11 @@ Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止�
 
 版本静态可分析不代表全部 SKU 可算，更不代表来源已核验。每版有原始定位、来源范围、字段性质、暂缓 SKU、实际保存字节及 SHA-256。相同文件重新上传仍是新版本；补正须完整重传，历史保持不变。失败版本不提供可供分析的规范记录。默认导入保留 50MB 磁盘余量，空间不足拒绝新写，不删除历史。
 
-在静态可分析的版本页选择评估日、IANA 时区、已有 SKU 及历史来源，发起分析；默认看 30 天，可切换 7 天。点商品查看七项费用、可展开的精确分数、30 日轨迹及原始依据。用 v1 模拟样本、2026-10-16／Australia/Sydney／SIM-SOURCE 可复现 30 天销量 58、利润 AUD 492.00。日期不自动取今天。窗口为独立结果，不能相加；来源仍待核验，构造输入及结果明确标记模拟。
+在静态可分析的版本页选择评估日、IANA 时区、SKU 及逐 SKU 历史来源，发起分析；新候选须显式填写有限非负的需求系数、依据和性质。默认看 30 天，可切换 7 天及推荐类型，两类分别排名。点商品查看历史滚动期间、库存位置、原币／汇率依据、七项费用、精确分数及逐日轨迹。日期不自动取今天，周变化不调整基线，两窗口不能相加；来源仍待核验，构造输入及结果明确标记模拟。
 
-日内可售时刻使用兼容扩展 [selection-input-v2](docs/import-contract-v2.md)，界面选择“包含日内时刻”后下载对应模板；v1 默认及历史不变。计算规则、持久任务和 API 见 [已有商品分析](docs/existing-product-analysis.md)。评估前检查 API `POST /api/workspaces/{scope}/versions/{id}/context-checks` 仍可独立使用，明确 `evaluation_date`、`timezone`、`skus`、逐 SKU `history_sources` 与 `assumptions`；只检查条件，不生成推荐。
+下载“两类商品模拟 XLSX／CSV（v1）”，按 [演示说明](templates/recommendations-demo/README.md) 选择来源及系数 0.5，可复现已有商品 30 天销量 58／利润 AUD 492.00、新候选第 8 天可售后销量 46／利润 AUD 384.00；7 天新候选无供应暂缓且利润 −7.00。详细规则见 [两类推荐与周参考](docs/product-recommendations.md)。
+
+日内可售时刻使用兼容扩展 [selection-input-v2](docs/import-contract-v2.md)，界面选择“包含日内时刻”后下载对应模板；v1 默认及历史不变。计算规则、持久任务和 API 见 [商品分析](docs/product-recommendations.md)。评估前检查 API `POST /api/workspaces/{scope}/versions/{id}/context-checks` 仍可独立使用，明确 `evaluation_date`、`timezone`、`skus`、逐 SKU `history_sources` 与 `assumptions`；只检查条件，不生成推荐。
 
 演示账号为 `demo_selector`、`demo_supervisor`、`demo_owner`，均只获测试用途。**演示假密码统一为 `DEMO_ONLY_Local_Test_123`，仅用于本机模拟演示，不能作为真实账号凭据。** 最后一个账号在测试用途具有所有者权限，仍记录同一个实际账号。应用不提供公开注册或浏览器角色修改。
 
@@ -98,4 +100,4 @@ npm run test:e2e
 
 导入新增依赖审查见 [dependencies-02.md](.scratch/selection-agent/dependencies-02.md)，本地实现证据见 [acceptance-02.md](.scratch/selection-agent/acceptance-02.md)。
 
-当前没有模型配置、Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.08MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。
+当前没有模型配置、Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.09MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。

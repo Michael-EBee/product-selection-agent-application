@@ -19,6 +19,7 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
   const [skus, setSkus] = useState<string[]>([]);
   const [commonSources, setCommonSources] = useState<string[]>([]);
   const [sourceOverrides, setSourceOverrides] = useState<Record<string, string[]>>({});
+  const [factors, setFactors] = useState<Record<string, { value: string; basis: string; nature: 'plan' | 'simulated' }>>({});
   const [selected, setSelected] = useState<string>();
   const [offset, setOffset] = useState(0);
   const pendingKey = useRef<{ signature: string; key: string } | null>(null);
@@ -36,7 +37,9 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
   }; });
   function start() {
     const context: AnalysisInput['context'] = { evaluation_date: date, timezone, skus,
-      history_sources: Object.fromEntries(skus.map(sku => [sku, sourceOverrides[sku] ?? commonSources])), assumptions: {} };
+      history_sources: Object.fromEntries(skus.map(sku => [sku, sourceOverrides[sku] ?? commonSources])),
+      assumptions: Object.fromEntries(skus.filter(sku => products.data?.some(p => p.sku === sku && p.status === 'new') &&
+        factors[sku] && (factors[sku].value || factors[sku].basis)).map(sku => [sku, factors[sku]])) };
     const signature = JSON.stringify(context);
     if (pendingKey.current?.signature !== signature) pendingKey.current = { signature, key: crypto.randomUUID() };
     mutation.mutate({ version_id: version.id, request_key: pendingKey.current.key, context });
@@ -58,6 +61,17 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
         { title: t.historySources, render: (_, r) => <Select mode="multiple" className="wide-select" aria-label={`${t.historySources} ${r.sku}`}
           value={sourceOverrides[r.sku] ?? commonSources} options={sourceOptions} onChange={value => setSourceOverrides(old => ({ ...old, [r.sku]: value }))} /> },
       ]} />}
+      {products.data?.filter(p => skus.includes(p.sku) && p.status === 'new').map(p => {
+        const f = factors[p.sku] ?? { value: '', basis: '', nature: 'plan' as const };
+        const update = (change: Partial<typeof f>) => setFactors(old => ({ ...old, [p.sku]: { ...f, ...change } }));
+        return <Card key={p.sku} size="small" className="feedback" title={`${t.newCandidates} · ${p.sku} · ${p.title}`}>
+          <Typography.Paragraph>{t.factorNotice}</Typography.Paragraph>
+          <label>{t.demandFactor}<Input aria-label={`${t.demandFactor} ${p.sku}`} value={f.value} inputMode="decimal" onChange={e => update({ value:e.target.value })} /></label>
+          <label>{t.factorBasis}<Input.TextArea aria-label={`${t.factorBasis} ${p.sku}`} value={f.basis} onChange={e => update({ basis:e.target.value })} /></label>
+          <label>{t.factorNature}<Select className="wide-select" aria-label={`${t.factorNature} ${p.sku}`} value={f.nature}
+            onChange={nature => update({ nature })} options={[{ value:'plan',label:t.manualAssumption },{ value:'simulated',label:t.simulatedAssumption }]} /></label>
+        </Card>;
+      })}
       <Button type="primary" disabled={!date || !timezone || !skus.length} loading={mutation.isPending} onClick={start}>{t.startExistingAnalysis}</Button>
     </>}
     {error && <Alert className="feedback" type="error" title={error instanceof ApiError ? label(error.code, t) : t.unavailable} />}
@@ -86,16 +100,19 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
 
 function Results({ job, identity, t, expired }: { job: Analysis; identity: Identity; t: Messages; expired: () => void }) {
   const [window, setWindow] = useState<7 | 30>(30);
+  const [kind, setKind] = useState<'listed' | 'new'>('listed');
   const [offset, setOffset] = useState(0);
   const [sku, setSku] = useState<string>();
   const key = ['analysis-results', identity.username, identity.scope, job.id];
-  const page = useQuery({ queryKey: [...key, window, offset], queryFn: ({ signal }) => api.analysisResults(identity.scope, job.id, window, offset, signal) });
+  const page = useQuery({ queryKey: [...key, window, offset, kind], queryFn: ({ signal }) => api.analysisResults(identity.scope, job.id, window, offset, kind, signal) });
   const detail = useQuery({ queryKey: [...key, 'sku', sku], enabled: !!sku,
     queryFn: ({ signal }) => api.analysisSku(identity.scope, job.id, sku!, signal) });
   const error = page.error ?? detail.error;
   useEffect(() => { if (error instanceof ApiError && error.status === 401) expired(); }, [error]);
   return <>
-    <Typography.Title level={3}>{t.recommendations}</Typography.Title>
+    <Typography.Title level={3}>{kind === 'new' ? t.newCandidates : t.recommendations}</Typography.Title>
+    <label>{t.recommendationType} <Select aria-label={t.recommendationType} value={kind} onChange={(v:'listed'|'new') => { setKind(v); setOffset(0); setSku(undefined); }}
+      options={[{ value:'listed',label:t.recommendations },{ value:'new',label:t.newCandidates }]} /></label>
     <label>{t.analysisWindow} <Select aria-label={t.analysisWindow} value={window} onChange={(v: 7 | 30) => { setWindow(v); setOffset(0); }}
       options={[{ value: 30, label: t.thirtyDays }, { value: 7, label: t.sevenDays }]} /></label>
     <Typography.Paragraph>{t.normalRecommendations}: {page.data?.ranked ?? '—'} · {t.deferred}: {page.data?.deferred ?? '—'}</Typography.Paragraph>
@@ -122,6 +139,8 @@ function SkuDetail({ detail, window, t }: { detail: ResultDetail; window: 7 | 30
   return <Card className="feedback" title={`${detail.sku} · ${detail.title} · ${window === 30 ? t.thirtyDays : t.sevenDays}`}>
     <Alert type={w.deferred ? 'warning' : 'info'} title={label(w.action,t)}
       description={[...w.reasons,...w.risks].map(c => label(c,t)).join(' · ')} />
+    <Typography.Paragraph>{t.listingStatus}: {detail.listing_status === 'new' ? t.newCandidates : detail.listing_status === 'listed' ? t.recommendations : t.unknownResult}</Typography.Paragraph>
+    <HistoryDetails detail={detail} t={t} />
     <Descriptions className="feedback" column={{ xs: 1, md: 2 }} items={metricKeys.map((k,i) => ({ key:k,label:metricLabels[i],children:valueText(w[k],t) }))} />
     <details><summary>{t.exactBasis}</summary>
       <Descriptions column={1} items={metricKeys.map((k,i) => ({ key:k,label:metricLabels[i],children:precision(w[k],t) }))} />
@@ -152,4 +171,54 @@ function SkuDetail({ detail, window, t }: { detail: ResultDetail; window: 7 | 30
         { title: t.location, render: (_,r) => { const l=r.location as Record<string,unknown>; return `${l.file} ${l.sheet ?? ''} ${t.row} ${l.row}`; } },
       ]} />
   </Card>;
+}
+
+function HistoryDetails({ detail, t }: { detail: ResultDetail; t: Messages }) {
+  const ref = detail.history_reference;
+  const basis = detail.demand_basis;
+  const inventories = detail.inventory_summary as Record<string, unknown>[];
+  const costs = detail.evidence.map(r => r.values as Record<string, unknown>).filter(r => typeof r.item === 'string');
+  return <>
+    <Typography.Title level={4}>{t.historyReference}</Typography.Title>
+    <Typography.Paragraph>{t.historyNotice}</Typography.Paragraph>
+    {ref ? <>
+      <Typography.Paragraph>{ref.timezone} · {t.historyCutoff}: {ref.cutoff}</Typography.Paragraph>
+      <Table rowKey="name" size="small" pagination={false} dataSource={[
+        { name:t.thirtyDayHistory,...ref.thirty_days },{ name:t.recentWeek,...ref.recent_week },{ name:t.previousWeek,...ref.previous_week },
+      ]} columns={[
+        { title:t.period,dataIndex:'name' },{ title:t.businessDate,render:(_,r) => `${r.start} — ${r.end}` },
+        { title:t.completeness,render:(_,r) => r.complete ? t.completeHistory : t.incompleteHistory },
+        { title:t.historicalSales,render:(_,r) => valueText(r.sales,t) },
+        { title:t.observedSales,render:(_,r) => valueText(r.observed_sales,t) },
+        { title:t.missingDays,render:(_,r) => r.missing_dates.join(', ') || '—' },
+        { title:t.sourceCoverageGaps,render:(_,r) => r.uncovered_dates.join(', ') || '—' },
+        { title:t.invalidHistoryRecords,render:(_,r) => r.invalid_records.join(', ') || '—' },
+      ]} />
+      <Typography.Paragraph>{t.weekChange}: {valueText(ref.change_units,t)} · {t.weekPercent}: {valueText(ref.change_percent,t)}
+        {ref.change_reason && ` · ${label(ref.change_reason,t)}`}</Typography.Paragraph>
+      <Typography.Paragraph>{t.sourceScope}: {ref.sources.map(s => Object.values(s).join(' · ')).join(' / ')}</Typography.Paragraph>
+    </> : <Alert type="warning" title={t.historyUnavailable} />}
+    {basis && <Descriptions column={1} items={[
+      { key:'rate',label:t.sourceDailyRate,children:`${valueText(basis.source_daily_rate,t)} · ${precision(basis.source_daily_rate,t)}` },
+      { key:'k',label:t.demandFactor,children:basis.factor?.value ?? (detail.recommendation_type === 'new' ? t.unknownResult : t.notApplicable) },
+      { key:'basis',label:t.factorBasis,children:basis.factor?.basis ?? '—' },
+      { key:'nature',label:t.factorNature,children:basis.factor ? basis.factor.nature === 'simulated' ? t.simulatedAssumption : t.manualAssumption : '—' },
+    ]} />}
+    <Typography.Title level={4}>{t.inventoryPositions}</Typography.Title>
+    <Table rowKey={r => String(r.record_id)} size="small" scroll={{ x:900 }} dataSource={inventories} pagination={{ pageSize:5,showSizeChanger:false }} columns={[
+      { title:t.recordId,dataIndex:'record_id' },{ title:t.recordType,render:(_,r) => r.record_type === 'plan' ? t.supplyPlan : t.stockSnapshot },
+      { title:t.inventoryLocation,render:(_,r) => label(String(r.location),t) },{ title:t.recordQuantity,dataIndex:'quantity' },
+      { title:t.startingSelected,render:(_,r) => r.selected_at_start ? t.yes : t.no },
+      { title:t.originalSellable,dataIndex:'sellable_quantity' },{ title:t.adjustedSellable,dataIndex:'adjustment_quantity' },
+      { title:t.saleableDate,render:(_,r) => String(r.available_at || r.available_date || '—') },
+    ]} />
+    <Typography.Title level={4}>{t.currencyBasis}</Typography.Title>
+    <Table rowKey={r => String(r.record_id)} size="small" scroll={{ x:1200 }} dataSource={costs} pagination={{ pageSize:5,showSizeChanger:false }}
+      expandable={{ expandedRowRender:r => <pre>{JSON.stringify(r,null,2)}</pre> }} columns={[
+        { title:t.costItem,render:(_,r) => label(String(r.item),t) },{ title:t.currency,dataIndex:'currency' },
+        { title:t.originalAmount,dataIndex:'original_value' },{ title:t.audAmount,dataIndex:'aud_amount' },
+        { title:t.exchangeRate,render:(_,r) => String(r.fx_rate || '—') },{ title:t.exchangeSource,render:(_,r) => String(r.fx_source || '—') },
+        { title:t.exchangeDate,render:(_,r) => String(r.fx_date || '—') },{ title:t.costBasis,dataIndex:'basis' },{ title:t.taxBasis,dataIndex:'tax_basis' },
+      ]} />
+  </>;
 }

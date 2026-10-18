@@ -47,22 +47,22 @@ export const api = {
   analyze: (scope: Scope, body: AnalysisInput, csrf: string) => write<Analysis>(`/workspaces/${scope}/analyses`, body, csrf),
   analyses: (scope: Scope, version: string, offset: number, signal?: AbortSignal) => request<components['schemas']['AnalysisPage']>(`/workspaces/${scope}/analyses?version_id=${encodeURIComponent(version)}&offset=${offset}`, { signal }),
   analysis: (scope: Scope, id: string, signal?: AbortSignal) => request<Analysis>(`/workspaces/${scope}/analyses/${id}`, { signal }),
-  analysisResults: (scope: Scope, id: string, window: 7 | 30, offset: number, signal?: AbortSignal) => request<components['schemas']['ResultsPage']>(`/workspaces/${scope}/analyses/${id}/results?window=${window}&offset=${offset}`, { signal }),
+  analysisResults: (scope: Scope, id: string, window: 7 | 30, offset: number, kind: 'listed' | 'new', signal?: AbortSignal) => request<components['schemas']['ResultsPage']>(`/workspaces/${scope}/analyses/${id}/results?window=${window}&offset=${offset}&kind=${kind}`, { signal }),
   analysisSku: (scope: Scope, id: string, sku: string, signal?: AbortSignal) => request<ResultDetail>(`/workspaces/${scope}/analyses/${id}/sku?sku=${encodeURIComponent(sku)}`, { signal }),
   async analysisProducts(scope: Scope, version: string, signal?: AbortSignal) {
-    const choices = new Map<string, string>();
+    const choices = new Map<string, { title: string; status: string }>();
     let offset = 0;
     while (true) {
       const page = await api.records(scope, version, 'products', offset, signal);
       for (const row of page.records) {
         const v = row.values as Record<string, unknown>;
-        if (v.listing_status !== 'new') choices.set(String(v.sku), String(v.title ?? v.sku));
+        choices.set(String(v.sku), { title: String(v.title || v.sku), status: String(v.listing_status ?? '') });
       }
       offset += page.records.length;
       if (offset >= page.total) break;
       if (!page.records.length) throw new ApiError(503, 'storage_unavailable');
     }
-    return Array.from(choices, ([sku, title]) => ({ sku, title }));
+    return Array.from(choices, ([sku, info]) => ({ sku, ...info }));
   },
   async upload(scope: Scope, entries: { file: File; kind: ImportFile['kind'] }[], csrf: string, contract: ContractVersion = 'selection-input-v1'): Promise<DataVersion> {
     const path = `/workspaces/${scope}/versions`;

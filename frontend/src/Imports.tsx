@@ -47,6 +47,8 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
         <a href={`/api/workspaces/${scope}/templates/${templatePrefix}simulated.xlsx`}>{t.simulatedXlsx}</a>
         <a href={`/api/workspaces/${scope}/templates/${templatePrefix}simulated-csv.zip`}>{t.simulatedCsv}</a>
         <a href={`/api/workspaces/${scope}/templates/${templatePrefix}guide.md`}>{t.fieldGuide}</a>
+        <a href={`/api/workspaces/${scope}/templates/mixed-simulated.xlsx`}>{t.mixedDemoXlsx}</a>
+        <a href={`/api/workspaces/${scope}/templates/mixed-simulated-csv.zip`}>{t.mixedDemoCsv}</a>
       </Space>
       {identity.permissions.includes('import') && <div className="feedback">
         <label>{t.dateInputMode} <Select aria-label={t.dateInputMode} value={contract} disabled={upload.isPending}

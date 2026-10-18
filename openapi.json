@@ -296,6 +296,36 @@
         "title": "DailyResult",
         "type": "object"
       },
+      "DemandBasis": {
+        "properties": {
+          "factor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandFactor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_daily_rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExactValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source_daily_rate",
+          "factor"
+        ],
+        "title": "DemandBasis",
+        "type": "object"
+      },
       "DemandFactor": {
         "additionalProperties": false,
         "properties": {
@@ -464,6 +494,148 @@
         "title": "FileView",
         "type": "object"
       },
+      "HistoryPeriod": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "invalid_records": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Invalid Records",
+            "type": "array"
+          },
+          "missing_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Dates",
+            "type": "array"
+          },
+          "observed_sales": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExactValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sales": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExactValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "uncovered_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncovered Dates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "complete",
+          "missing_dates",
+          "uncovered_dates",
+          "invalid_records",
+          "observed_sales",
+          "sales"
+        ],
+        "title": "HistoryPeriod",
+        "type": "object"
+      },
+      "HistoryReference": {
+        "properties": {
+          "change_percent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExactValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "change_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Reason"
+          },
+          "change_units": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExactValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cutoff": {
+            "title": "Cutoff",
+            "type": "string"
+          },
+          "previous_week": {
+            "$ref": "#/components/schemas/HistoryPeriod"
+          },
+          "recent_week": {
+            "$ref": "#/components/schemas/HistoryPeriod"
+          },
+          "sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "thirty_days": {
+            "$ref": "#/components/schemas/HistoryPeriod"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "cutoff",
+          "thirty_days",
+          "recent_week",
+          "previous_week",
+          "change_units",
+          "change_percent",
+          "change_reason",
+          "sources"
+        ],
+        "title": "HistoryReference",
+        "type": "object"
+      },
       "IssueView": {
         "properties": {
           "code": {
@@ -597,6 +769,16 @@
               }
             ]
           },
+          "demand_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "evidence": {
             "items": {
               "additionalProperties": true,
@@ -604,6 +786,44 @@
             },
             "title": "Evidence",
             "type": "array"
+          },
+          "history_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventory_summary": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Inventory Summary",
+            "type": "array"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "recommendation_type": {
+            "default": "listed",
+            "enum": [
+              "listed",
+              "new"
+            ],
+            "title": "Recommendation Type",
+            "type": "string"
           },
           "sku": {
             "title": "Sku",
@@ -665,6 +885,26 @@
       },
       "ResultSummary": {
         "properties": {
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "recommendation_type": {
+            "default": "listed",
+            "enum": [
+              "listed",
+              "new"
+            ],
+            "title": "Recommendation Type",
+            "type": "string"
+          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -2032,6 +2272,20 @@
               "default": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "listed",
+              "enum": [
+                "listed",
+                "new"
+              ],
+              "title": "Kind",
+              "type": "string"
             }
           }
         ],

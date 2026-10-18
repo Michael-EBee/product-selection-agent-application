@@ -1,5 +1,6 @@
 """HTTP commands and persistent worker adapter for fixed existing-product analyses."""
 import time
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
@@ -11,7 +12,7 @@ from .calculation import RULE_VERSION, calculate
 from .evaluation_inputs import INPUT_CONTEXT_VERSION
 from .db import Database
 from .import_contract import FIELDS
-from .imports import EvaluationContext, Scope, IssueView
+from .imports import EvaluationContext, Scope, IssueView, DemandFactor
 from .models import AnalysisJob, AnalysisResult, DataVersion, InputRecord, ValidationReport
 
 
@@ -55,6 +56,8 @@ class WindowResult(BaseModel):
 class ResultSummary(BaseModel):
     sku: str
     title: str
+    recommendation_type: Literal['listed', 'new'] = 'listed'
+    listing_status: str | None = None
     windows: dict[str, WindowResult]
 
 
@@ -70,12 +73,43 @@ class DailyResult(BaseModel):
     storage: MoneyValue | None
 
 
+class HistoryPeriod(BaseModel):
+    start: str
+    end: str
+    complete: bool
+    missing_dates: list[str]
+    uncovered_dates: list[str]
+    invalid_records: list[str]
+    observed_sales: ExactValue | None
+    sales: ExactValue | None
+
+
+class HistoryReference(BaseModel):
+    timezone: str
+    cutoff: str
+    thirty_days: HistoryPeriod
+    recent_week: HistoryPeriod
+    previous_week: HistoryPeriod
+    change_units: ExactValue | None
+    change_percent: ExactValue | None
+    change_reason: str | None
+    sources: list[dict]
+
+
+class DemandBasis(BaseModel):
+    source_daily_rate: ExactValue | None
+    factor: DemandFactor | None
+
+
 class ResultDetail(ResultSummary):
     trajectory: list[DailyResult]
     daily_rate: ExactValue | None
     unit_parameters: dict[str, ExactValue | None]
     supply_dates: list[dict]
     evidence: list[dict]
+    demand_basis: DemandBasis | None = None
+    history_reference: HistoryReference | None = None
+    inventory_summary: list[dict] = Field(default_factory=list)
 
 
 class AnalysisView(BaseModel):
@@ -148,8 +182,6 @@ def register_analysis_routes(app, settings, database, authorize):
             known = {r.values['sku'] for r in products}
             if not set(context['skus']) <= known:
                 raise HTTPException(422, 'invalid_request')
-            if any(r.values['listing_status'] == 'new' and r.values['sku'] in context['skus'] for r in products):
-                raise HTTPException(422, 'existing_products_only')
             job = AnalysisJob(id=str(uuid4()), version_id=version.id, scope=scope, owner_id=user.id,
                 request_key=body.request_key, status='queued', rule_version=RULE_VERSION, context=context, created_at=int(time.time()))
             session.add(job)
@@ -175,16 +207,17 @@ def register_analysis_routes(app, settings, database, authorize):
             return job_view(session, get_job(session, scope, job_id))
 
     @app.get('/api/workspaces/{scope}/analyses/{job_id}/results', response_model=ResultsPage)
-    def results(scope: Scope, job_id: str, request: Request, window: int = 30, offset: int = 0):
+    def results(scope: Scope, job_id: str, request: Request, window: int = 30, offset: int = 0, kind: Literal['listed', 'new'] = 'listed'):
         with Session(database.engine) as session:
             authorize(request, session, scope)
             job = get_job(session, scope, job_id, completed=True)
             if offset < 0 or window not in (7, 30):
                 raise HTTPException(422, 'invalid_request')
             rank = AnalysisResult.rank_7 if window == 7 else AnalysisResult.rank_30
-            query = select(AnalysisResult).where(AnalysisResult.analysis_id == job.id)
-            ranked = session.scalar(select(func.count()).select_from(AnalysisResult).where(AnalysisResult.analysis_id == job.id, rank.is_not(None)))
-            total = len(job.context['skus'])
+            query = select(AnalysisResult).where(AnalysisResult.analysis_id == job.id,
+                func.coalesce(AnalysisResult.summary['recommendation_type'].as_string(), 'listed') == kind)
+            ranked = session.scalar(select(func.count()).select_from(query.where(rank.is_not(None)).subquery()))
+            total = session.scalar(select(func.count()).select_from(query.subquery()))
             return ResultsPage(total=total, ranked=ranked, deferred=total-ranked,
                 results=[r.summary for r in session.scalars(query.order_by(rank.asc().nulls_last(), AnalysisResult.sku).offset(offset).limit(20))])
 
@@ -226,7 +259,7 @@ def run_analysis_once(settings):
                 for row in result:
                     session.add(AnalysisResult(analysis_id=job_id, scope=scope, sku=row['sku'],
                         rank_7=row['windows']['7']['rank'], rank_30=row['windows']['30']['rank'], detail=row,
-                        summary={k: row[k] for k in ('sku', 'title', 'windows')}))
+                        summary={k: row[k] for k in ('sku', 'title', 'recommendation_type', 'listing_status', 'windows')}))
                 session.add(ValidationReport(id=str(uuid4()), version_id=version_id, scope=scope,
                     kind='context', created_at=int(time.time()), context=context | {'analysis_id': job_id,
                         'rule_version': RULE_VERSION, 'context_rule_version': INPUT_CONTEXT_VERSION,
@@ -236,7 +269,7 @@ def run_analysis_once(settings):
         except Exception:
             with database.write() as session:
                 job = session.scalar(select(AnalysisJob).where(AnalysisJob.id == job_id))
-                job.status, job.failure_code, job.finished_at = 'failed', 'ANALYSIS_FAILED', int(time.time())
+                job.status, job.failure_code, job.finished_at = 'failed', 'RULE_UNAVAILABLE' if rule != RULE_VERSION else 'ANALYSIS_FAILED', int(time.time())
         return True
     finally:
         database.engine.dispose()

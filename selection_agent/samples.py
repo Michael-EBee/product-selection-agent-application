@@ -55,6 +55,29 @@ def write_csv_files(directory, groups, fields=None):
             writer.writerows(groups[group])
 
 
+def mixed_sample_data():
+    """Two simulated recommendation types with an explicit foreign source timezone."""
+    groups = sample_data(skus=2)
+    other = {**groups['sources'][0], 'record_id': 'SIM-US-ROW', 'source_id': 'SIM-US',
+             'market': 'Amazon_US', 'timezone': 'America/New_York', 'period_start': '2026-09-15'}
+    groups['sources'].append(other)
+    for group in ('products', 'sales'):
+        for row in groups[group]:
+            if row['sku'] == '0002':
+                row['source_id'] = 'SIM-US'
+                if group == 'products':
+                    row['listing_status'] = 'new'
+                else:
+                    row.update(quantity='4', timezone='America/New_York',
+                        sales_date=(date.fromisoformat(row['sales_date']) - timedelta(days=1)).isoformat())
+    stock = groups['inventory'][1]
+    stock.update(location='origin', sellable_quantity='0')
+    groups['inventory'].append({**stock, 'record_id': 'SIM-NEW-PLAN', 'record_type': 'plan',
+        'stock_ref': stock['record_id'], 'quantity': '100', 'available_date': '2026-10-16',
+        'plan_basis': 'SIMULATED launch plan'})
+    return groups
+
+
 def write_workbook(path, groups, fields=None):
     workbook = Workbook(write_only=True)
     for group, columns in (fields or FIELDS).items():

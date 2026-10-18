@@ -13,11 +13,11 @@ test('existing-product analysis exposes fixed windows, costs, evidence and persi
   await page.getByRole('button', { name: '上传新版本', exact: true }).click();
   await expect(page.getByText('静态检查可分析 · 测试用途', { exact: true })).toBeVisible({ timeout: 30000 });
   await page.getByLabel('评估日期', { exact: true }).fill('2026-10-16');
-  await page.getByRole('button', { name: '选择全部已有商品', exact: true }).click();
+  await page.getByRole('button', { name: '选择全部商品', exact: true }).click();
   await page.getByRole('combobox', { name: '默认历史来源（可逐 SKU 调整）', exact: true }).click();
   await page.getByText('SIM-SOURCE · SIM-SELLER · Amazon_AU · Amazon', { exact: true }).click();
   await page.getByRole('heading', { name: '本版本分析历史' }).click();
-  await page.getByRole('button', { name: '发起已有商品分析', exact: true }).click();
+  await page.getByRole('button', { name: '发起商品分析', exact: true }).click();
   await expect(page.getByText('已完成', { exact: true }).first()).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole('heading', { name: '已有商品销售优先级' })).toBeVisible();
   await expect(page.getByText('492.00', { exact: true })).toBeVisible();

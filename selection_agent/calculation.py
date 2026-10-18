@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from .evaluation_inputs import check_context, saleable_business_date
 
-RULE_VERSION = 'existing-product-v1'
+RULE_VERSION = 'recommendations-v2'
 UNIT_ITEMS = ('p', 'c_buy', 'c_inbound', 'c_commission', 'c_fba', 'c_ad', 'c_return')
 
 
@@ -43,6 +43,57 @@ def simulated(row):
                for k, v in row['values'].items() if v not in (None, '') and k not in {'nature', 'field_natures'})
 
 
+def history_reference(history, sources, start, usable, bad_locations):
+    local = start.astimezone(ZoneInfo(sources[0]['values']['timezone']))
+    end = local.date() - timedelta(days=1)
+    invalid = []
+    for row in history:
+        if json.dumps(row['location'], sort_keys=True) in bad_locations:
+            v = row['values']
+            try:
+                day = date.fromisoformat(v['sales_date']).isoformat()
+            except (ValueError, TypeError):
+                day = None
+            invalid.append((day, v['record_id']))
+
+    def period(first, last):
+        dates = {(end - timedelta(days=i)).isoformat() for i in range(first, last + 1)}
+        rows = [r['values'] for r in history if r['values']['sales_date'] in dates and
+                json.dumps(r['location'], sort_keys=True) not in bad_locations]
+        missing = sorted(dates - {r['sales_date'] for r in rows})
+        covered = {day for day in dates for s in sources if s['values']['completeness'] == 'complete' and
+                   s['values']['period_start'] and s['values']['period_end'] and
+                   s['values']['period_start'] <= day <= s['values']['period_end']}
+        covered -= {day for day in dates for s in sources if s['values']['completeness'] != 'complete' and
+                    s['values']['period_start'] and s['values']['period_end'] and
+                    s['values']['period_start'] <= day <= s['values']['period_end']}
+        uncovered = sorted(dates - covered)
+        invalid_records = sorted(rid for day, rid in invalid if day is None or day in dates)
+        complete = usable and not missing and not uncovered and not invalid_records
+        observed = sum((Fraction(r['quantity']) for r in rows), Fraction(0)) if usable else None
+        return {'start': min(dates), 'end': max(dates), 'complete': bool(complete), 'missing_dates': missing,
+                'uncovered_dates': uncovered, 'invalid_records': invalid_records,
+                'observed_sales': exact(observed), 'sales': exact(observed) if complete else None}
+
+    recent, previous = period(0, 6), period(7, 13)
+    change = None
+    percent = None
+    reason = 'history_incomplete'
+    if recent['complete'] and previous['complete']:
+        def quantity(p):
+            v = p['sales']
+            return Fraction(int(v['numerator']), int(v['denominator']))
+        change = quantity(recent) - quantity(previous)
+        prior = quantity(previous)
+        percent = change / prior if prior else None
+        reason = None if prior else 'previous_zero'
+    return {'timezone': str(local.tzinfo), 'cutoff': local.isoformat(), 'thirty_days': period(0, 29),
+            'recent_week': recent, 'previous_week': previous, 'change_units': exact(change),
+            'change_percent': exact(percent, percent=True), 'change_reason': reason,
+            'sources': [{k: s['values'][k] for k in ('source_id', 'system', 'seller', 'market', 'channel', 'timezone', 'period_start', 'period_end', 'completeness')}
+                        for s in sorted(sources, key=lambda s: s['values']['source_id'])]}
+
+
 def calculate(groups, context, static_issues):
     problems = check_context(groups, context, static_issues)
     start = datetime.combine(date.fromisoformat(context['evaluation_date']), time(), ZoneInfo(context['timezone']))
@@ -57,18 +108,30 @@ def calculate(groups, context, static_issues):
         broken_groups = {location_groups.get(json.dumps(p['location'], sort_keys=True), 'sources') for p in static}
         products = rows['products']
         title = next((r['values']['title'] for r in products if r['values']['title']), sku)
+        listing_status = products[0]['values']['listing_status']
+        kind = 'new' if listing_status == 'new' else 'listed'
+        factor = context['assumptions'].get(sku) if kind == 'new' else None
         ids = context['history_sources'].get(sku, [])
         sources = [r for r in groups['sources'] if r['values']['source_id'] in ids]
         history = []
+        reference = None
         r = None
-        if sources and not broken_groups & {'sales', 'products', 'sources'}:
+        if sources and not broken_groups & {'products', 'sources'}:
             source = sources[0]['values']
             end = start.astimezone(ZoneInfo(source['timezone'])).date() - timedelta(days=1)
             days = {(end - timedelta(days=i)).isoformat() for i in range(30)}
-            history = [v for v in rows['sales'] if v['values']['source_id'] in ids and
-                       v['values']['selection'] == 'use' and v['values']['sales_date'] in days]
-            if not any(p['code'].startswith('HISTORY_') for p in sku_problems) and {v['values']['sales_date'] for v in history} == days:
+            selected = [v for v in rows['sales'] if v['values']['source_id'] in ids and v['values']['selection'] == 'use']
+            history = [v for v in selected if v['values']['sales_date'] in days]
+            scopes = {tuple(s['values'][k] for k in ('seller','market','channel','timezone')) for s in sources}
+            usable = (len(scopes) == 1 and set(ids) == {s['values']['source_id'] for s in sources} and
+                (kind == 'new' or all(s['values']['market'] == 'Amazon_AU' for s in sources)))
+            reference = history_reference(selected, sources, start, usable,
+                {json.dumps(p['location'], sort_keys=True) for p in static})
+            if not broken_groups & {'sales'} and not any(p['code'].startswith('HISTORY_') for p in sku_problems) and reference['thirty_days']['complete']:
                 r = sum(Fraction(v['values']['quantity']) for v in history) / 30
+        source_rate = r
+        if kind == 'new':
+            r = r * Fraction(factor['value']) if r is not None and factor is not None else None
         stock = []
         q0 = None
         supplies = [Fraction(0) for _ in range(30)]
@@ -154,11 +217,15 @@ def calculate(groups, context, static_issues):
             if a == 0:
                 reasons.append('NO_SUPPLY')
             risks = ['SOURCE_PENDING']
+            if kind == 'new':
+                risks.append('NEW_LISTING_UNVERIFIED')
+                if any(v['values']['market'] != 'Amazon_AU' for v in sources):
+                    risks.append('CROSS_MARKET_UNVERIFIED')
             used = products + history + stock + unit_rows + [v for day in storage_rows[:h] for v in day]
             used += [v for day, v in used_plans if day < d + timedelta(days=h)]
             source_ids = {v['values']['source_id'] for v in used}
             used += [v for v in groups['sources'] if v['values']['source_id'] in source_ids]
-            if any(simulated(row) for row in used):
+            if any(simulated(row) for row in used) or factor is not None and factor['nature'] == 'simulated':
                 risks.append('SIMULATED_INPUT')
             if any(p['code'] == 'AVAILABLE_UNKNOWN' and sku in p['skus'] for p in static_issues):
                 risks.append('AVAILABLE_UNKNOWN')
@@ -171,7 +238,7 @@ def calculate(groups, context, static_issues):
             deferred = bool(reasons)
             profit = money(Fraction(profit_cents, 100)) if profit_cents is not None else None
             windows[str(h)] = {'window': h, 'rank': None, 'deferred': deferred, 'reasons': reasons, 'issues': issues,
-                'risks': risks, 'action': 'review_inputs' if deferred else 'review_price_or_cost' if profit_cents <= 0 else 'prioritize_sales',
+                'risks': risks, 'action': 'review_inputs' if deferred else 'review_price_or_cost' if profit_cents <= 0 else 'prepare_listing' if kind == 'new' else 'prioritize_sales',
                 'demand': exact(u), 'available': exact(a), 'sold': exact(q), 'unmet': exact(u - q) if u is not None and q is not None else None,
                 'remaining': trajectory[h - 1]['remaining'], 'sell_through': exact(ratio, percent=True),
                 'revenue': revenue, 'costs': fees, 'profit': profit}
@@ -181,14 +248,20 @@ def calculate(groups, context, static_issues):
         evidence_rows = products + history + stock + rows['inventory'] + rows['costs'] + [v for v in groups['sources'] if
                          v['values']['source_id'] in {x['values']['source_id'] for entries in rows.values() for x in entries}]
         unique_evidence = {v['values']['record_id']: v for v in evidence_rows}
-        result.append({'sku': sku, 'title': title, 'windows': windows, 'trajectory': trajectory, 'daily_rate': exact(r),
+        result.append({'sku': sku, 'title': title, 'recommendation_type': kind, 'listing_status': listing_status,
+                       'demand_basis': {'source_daily_rate': exact(source_rate), 'factor': factor},
+                       'history_reference': reference,
+                       'inventory_summary': [v['values'] | {'selected_at_start': v in stock}
+                           for v in sorted(rows['inventory'], key=lambda v: v['values']['record_id'])],
+                       'windows': windows, 'trajectory': trajectory, 'daily_rate': exact(r),
                        'unit_parameters': {k: exact(v) for k, v in unit.items()}, 'supply_dates': plan_evidence,
                        'evidence': list(unique_evidence.values())})
     for h in (7, 30):
-        order = sorted((x for x in result if (x['sku'], h) in ranking_values),
-                       key=lambda x: tuple(-v for v in ranking_values[x['sku'], h]) + (x['sku'],))
-        for index, row in enumerate(order, 1):
-            row['windows'][str(h)]['rank'] = index
+        for kind in ('listed', 'new'):
+            order = sorted((x for x in result if x['recommendation_type'] == kind and (x['sku'], h) in ranking_values),
+                           key=lambda x: tuple(-v for v in ranking_values[x['sku'], h]) + (x['sku'],))
+            for index, row in enumerate(order, 1):
+                row['windows'][str(h)]['rank'] = index
     business = [{k: v for k, v in row.items() if k != 'evidence'} for row in result]
     for row in business:
         # Location belongs to provenance, not the business fingerprint (XLSX and CSV differ).
