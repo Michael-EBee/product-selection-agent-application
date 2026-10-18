@@ -1,0 +1,9 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,record_type,location,snapshot_at,quantity,sellable_quantity,goods_scope,coverage_refs,batch_id,stock_ref,arrival_date,available_date,plan_basis,adjustment_at,adjustment_quantity,adjustment_basis
+I-0001,SIM-SOURCE,simulated,,SIMULATED/I-0001,SIMULATED fixed text mapping v1,,A,stock,fba,2026-10-16T00:00:00+11:00,100,100,SIM-WHOLE-TEAM,LOT-0001-A,SIM-SHARED-BATCH,,,,,,,
+I-0002,SIM-SOURCE,simulated,,SIMULATED/I-0002,SIMULATED fixed text mapping v1,,B,stock,fba,2026-10-16T00:00:00+11:00,10,10,SIM-WHOLE-TEAM,LOT-0002-A,SIM-SHARED-BATCH,,,,,,,
+I-0003,SIM-SOURCE,simulated,,SIMULATED/I-0003,SIMULATED fixed text mapping v1,,C,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0003-A,SIM-SHARED-BATCH,,,,,,,
+I-0004,SIM-SOURCE,simulated,,SIMULATED/I-0004,SIMULATED fixed text mapping v1,,D,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0004-A,SIM-SHARED-BATCH,,,,,,,
+I-0005,SIM-SOURCE,simulated,,SIMULATED/I-0005,SIMULATED fixed text mapping v1,,I,stock,fba,2026-10-16T00:00:00+11:00,100,100,SIM-WHOLE-TEAM,LOT-0005-A,SIM-SHARED-BATCH,,,,,,,
+I-0006,SIM-SOURCE,simulated,,SIMULATED/I-0006,SIMULATED fixed text mapping v1,,J,stock,fba,2026-10-16T00:00:00+11:00,2,2,SIM-WHOLE-TEAM,LOT-0006-A,SIM-SHARED-BATCH,,,,,,,
+I-0003-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0003,SIMULATED fixed text mapping v1,,C,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0003-A,SIM-SHARED-BATCH,I-0003,,2026-10-25,SIMULATED PRD 16.6,,,
+I-0004-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0004,SIMULATED fixed text mapping v1,,D,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0004-A,SIM-SHARED-BATCH,I-0004,2026-10-20,2026-10-25,SIMULATED PRD 16.6,,,

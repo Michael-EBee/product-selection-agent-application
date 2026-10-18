@@ -4,6 +4,8 @@
 
 技术方向：FastAPI + SQLite + React / TypeScript + Vite + Ant Design。任务与验收见 [.scratch/selection-agent/plan.md](.scratch/selection-agent/plan.md)。
 
+冻结手算／边界、100／101 SKU 和情景对话材料见 [acceptance-v1](templates/acceptance-v1/README.md)。本地综合演示、逐项验收和两人负载／资源测量入口见 [本地综合演示与验证](docs/local-acceptance.md)；安装完成后可运行 `.\tools\verify-local.ps1 -Measurements`。实际模型、真实来源、预测效果与目标机结果分别保留。
+
 任务 01 的固定候选、全新安装结果、截图及未验证项见[本地验证记录](.scratch/selection-agent/acceptance-01.md)。
 
 ## Windows 本地启动
@@ -94,7 +96,7 @@ npx --no-install playwright install chromium
 npm run test:e2e
 ```
 
-浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定、历史及本地替身解释。队列回归另在独立 runtime/e2e-queue-* 目录启动回环 8012；AI 未配置／Web 重启／手动重试回归在独立 runtime/e2e-ai-* 目录启动回环 8013，手动控制 worker。端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012／8013 均不得被已有服务占用。截图和失败记录不进入 Git。
+浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定、历史及本地替身解释。队列回归另用回环 8012，AI 恢复用 8013，情景／AI／双语联合回归用 8015，均是独立 runtime 子目录并手动控制 worker。端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012／8013／8015 均不得被已有服务占用；测量入口另用 8014。截图和失败记录不进入 Git。
 
 修改 API 后，根目录执行 `python -m selection_agent.cli export-openapi`（使用项目虚拟环境 Python），再在 frontend 执行 `npm run api:generate`；提交并复核 openapi.json 与生成类型的差异。前端类型来自后端契约，不手写平行身份合同。查询键区分用途及账号，切换／退出取消旧请求并清空缓存，写操作关闭自动重试。
 

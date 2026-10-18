@@ -1,0 +1,7 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,title,title_basis,target_market,listing_status,source_product_id,mapping_basis
+P-0001,SIM-SOURCE,simulated,,SIMULATED/P-0001,SIMULATED fixed text mapping v1,,E,SIMULATED 商品 0001,,Amazon_AU,listed,SIM-0001,SIMULATED variant identity
+P-0002,SIM-SOURCE,simulated,,SIMULATED/P-0002,SIMULATED fixed text mapping v1,,F,SIMULATED 商品 0002,,Amazon_AU,listed,SIM-0002,SIMULATED variant identity
+P-0003,SIM-SOURCE,simulated,,SIMULATED/P-0003,SIMULATED fixed text mapping v1,,G,SIMULATED 商品 0003,,Amazon_AU,listed,SIM-0003,SIMULATED variant identity
+P-0004,SIM-SOURCE,simulated,,SIMULATED/P-0004,SIMULATED fixed text mapping v1,,H,SIMULATED 商品 0004,,Amazon_AU,listed,SIM-0004,SIMULATED variant identity
+P-0005,SIM-SOURCE,simulated,,SIMULATED/P-0005,SIMULATED fixed text mapping v1,,MID,SIMULATED 商品 0005,,Amazon_AU,listed,SIM-0005,SIMULATED variant identity
+P-0006,SIM-SOURCE,simulated,,SIMULATED/P-0006,SIMULATED fixed text mapping v1,,EXACT,SIMULATED 商品 0006,,Amazon_AU,listed,SIM-0006,SIMULATED variant identity

@@ -1,0 +1,13 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,record_type,location,snapshot_at,quantity,sellable_quantity,goods_scope,coverage_refs,batch_id,stock_ref,arrival_date,available_date,plan_basis,adjustment_at,adjustment_quantity,adjustment_basis,available_at
+I-0001,SIM-SOURCE,simulated,,SIMULATED/I-0001,SIMULATED fixed text mapping v1,,E,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0001-A,SIM-SHARED-BATCH,,,,,,,,
+I-0002,SIM-SOURCE,simulated,,SIMULATED/I-0002,SIMULATED fixed text mapping v1,,F,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0002-A,SIM-SHARED-BATCH,,,,,,,,
+I-0003,SIM-SOURCE,simulated,,SIMULATED/I-0003,SIMULATED fixed text mapping v1,,G,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0003-A,SIM-SHARED-BATCH,,,,,,,,
+I-0004,SIM-SOURCE,simulated,,SIMULATED/I-0004,SIMULATED fixed text mapping v1,,H,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0004-A,SIM-SHARED-BATCH,,,,,,,,
+I-0005,SIM-SOURCE,simulated,,SIMULATED/I-0005,SIMULATED fixed text mapping v1,,MID,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0005-A,SIM-SHARED-BATCH,,,,,,,,
+I-0006,SIM-SOURCE,simulated,,SIMULATED/I-0006,SIMULATED fixed text mapping v1,,EXACT,stock,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0006-A,SIM-SHARED-BATCH,,,,,,,,
+I-0001-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0001,SIMULATED fixed text mapping v1,,E,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0001-A,SIM-SHARED-BATCH,I-0001,,2026-10-22,SIMULATED boundary,,,,
+I-0002-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0002,SIMULATED fixed text mapping v1,,F,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0002-A,SIM-SHARED-BATCH,I-0002,,2026-10-23,SIMULATED boundary,,,,
+I-0003-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0003,SIMULATED fixed text mapping v1,,G,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0003-A,SIM-SHARED-BATCH,I-0003,,2026-11-14,SIMULATED boundary,,,,
+I-0004-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0004,SIMULATED fixed text mapping v1,,H,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0004-A,SIM-SHARED-BATCH,I-0004,,2026-11-15,SIMULATED boundary,,,,
+I-0005-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0005,SIMULATED fixed text mapping v1,,MID,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0005-A,SIM-SHARED-BATCH,I-0005,,,SIMULATED boundary,,,,2026-10-22T01:00:00+00:00
+I-0006-PLAN,SIM-SOURCE,simulated,,SIMULATED/I-0006,SIMULATED fixed text mapping v1,,EXACT,plan,transit,2026-10-16T00:00:00+11:00,100,0,SIM-WHOLE-TEAM,LOT-0006-A,SIM-SHARED-BATCH,I-0006,,,SIMULATED boundary,,,,2026-10-21T13:00:00+00:00

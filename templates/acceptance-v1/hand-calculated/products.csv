@@ -1,0 +1,7 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,title,title_basis,target_market,listing_status,source_product_id,mapping_basis
+P-0001,SIM-SOURCE,simulated,,SIMULATED/P-0001,SIMULATED fixed text mapping v1,,A,SIMULATED PRD 16.6 A,,Amazon_AU,listed,SIM-0001,SIMULATED variant identity
+P-0002,SIM-SOURCE,simulated,,SIMULATED/P-0002,SIMULATED fixed text mapping v1,,B,SIMULATED PRD 16.6 B,,Amazon_AU,listed,SIM-0002,SIMULATED variant identity
+P-0003,SIM-SOURCE,simulated,,SIMULATED/P-0003,SIMULATED fixed text mapping v1,,C,SIMULATED PRD 16.6 C,,Amazon_AU,listed,SIM-0003,SIMULATED variant identity
+P-0004,SIM-SOURCE,simulated,,SIMULATED/P-0004,SIMULATED fixed text mapping v1,,D,SIMULATED PRD 16.6 D,,Amazon_AU,listed,SIM-0004,SIMULATED variant identity
+P-0005,SIM-SOURCE,simulated,,SIMULATED/P-0005,SIMULATED fixed text mapping v1,,I,SIMULATED PRD 16.6 I,,Amazon_AU,listed,SIM-0005,SIMULATED variant identity
+P-0006,SIM-SOURCE,simulated,,SIMULATED/P-0006,SIMULATED fixed text mapping v1,,J,SIMULATED PRD 16.6 J,,Amazon_AU,listed,SIM-0006,SIMULATED variant identity

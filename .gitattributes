@@ -1,3 +1,7 @@
 # Keep generated contract checks reproducible with Windows core.autocrlf enabled.
 openapi.json text eol=lf
 frontend/src/api-schema.d.ts text eol=lf
+# Frozen acceptance fingerprints cover exact file bytes on all checkouts.
+templates/acceptance-v1/**/*.csv text eol=lf
+templates/acceptance-v1/manifest.json text eol=lf
+templates/acceptance-v1/**/*.xlsx binary

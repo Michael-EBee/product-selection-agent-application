@@ -1,0 +1,293 @@
+{
+  "schema": "selection-acceptance-v1",
+  "nature": "simulated",
+  "contract": "selection-input-v1",
+  "mapping": "SIM-MAP-v1",
+  "rule": "recommendations-v2",
+  "evaluation_date": "2026-10-16",
+  "timezone": "Australia/Sydney",
+  "fixtures": {
+    "hand-calculated": {
+      "counts": {
+        "products": 6,
+        "sales": 180,
+        "inventory": 8,
+        "costs": 52,
+        "sources": 1
+      },
+      "business_input_sha256": "fcb401b8b3150004996597a4a9a3d3593ceb2940b3e11ede8d63dc0d24091222",
+      "files": {
+        "costs.csv": {
+          "bytes": 12089,
+          "sha256": "e04bbe9ad0a263a0400b4b4cd610a0d6fcdcda41aadef28616d145a2fc460933"
+        },
+        "inventory.csv": {
+          "bytes": 1773,
+          "sha256": "65f8958a4a0a003582f15dc25e7b53252d1b0c1833630934e649d7fd803c2be6"
+        },
+        "products.csv": {
+          "bytes": 1105,
+          "sha256": "5ddf3c4cec02540d8ccbd133ded3c0bcada1f0b617a781a0dc5348f1ab6c4eff"
+        },
+        "sales.csv": {
+          "bytes": 26344,
+          "sha256": "c81834ec80951c0437f5b2492857b991a9eb21a9bd609c750598e885f8fb037e"
+        },
+        "simulated.xlsx": {
+          "bytes": 22190,
+          "sha256": "07e0e35f1d596d2bda063241bc374af4af01b4efb53ac558ba31ddee21a701a1"
+        },
+        "sources.csv": {
+          "bytes": 627,
+          "sha256": "34b498bf901c1ec4036047b37142304643361311fdd74db15792f82087540efe"
+        }
+      }
+    },
+    "joint-flow": {
+      "counts": {
+        "products": 2,
+        "sales": 60,
+        "inventory": 5,
+        "costs": 16,
+        "sources": 2
+      },
+      "business_input_sha256": "1dde2501e9c3c886d2e78634afa2b4eb9d8ae1b860091e0d6b255d1278660bc1",
+      "files": {
+        "costs.csv": {
+          "bytes": 3886,
+          "sha256": "43a034047ebe389cbcae94302b080732ddfc39d8b25f094a74b835f019ed5c0e"
+        },
+        "inventory.csv": {
+          "bytes": 1271,
+          "sha256": "d4a49fcd5ac749799141778e2b3794fbb40f621029b47a0fe612cf9dc0779056"
+        },
+        "products.csv": {
+          "bytes": 461,
+          "sha256": "d9ea5d043cc73cc02bb0eef84e2ae4552d7d846a4e9cf71a5f735913280e2a42"
+        },
+        "sales.csv": {
+          "bytes": 8964,
+          "sha256": "bb3a658caea8ae7eff24bb9c5f2b7ff3a7c79aecca2493555c0460502c950cd7"
+        },
+        "simulated.xlsx": {
+          "bytes": 13508,
+          "sha256": "b88d8f2515e19943696e2e4478772a84cd081da79c6cd39841b0cd4b819ababe"
+        },
+        "sources.csv": {
+          "bytes": 976,
+          "sha256": "deef4a1e7ff3b52efbd99d1f8348493d0ecf23a3e97e953fed921b2a288b1dd9"
+        }
+      }
+    },
+    "load-100": {
+      "counts": {
+        "products": 100,
+        "sales": 9000,
+        "inventory": 1000,
+        "costs": 800,
+        "sources": 1
+      },
+      "business_input_sha256": "3727a5ce5fa6eeab7fb89b825e16bfaac2f7108f9bcac1aa50b99ca0857d43c5",
+      "files": {
+        "costs.csv": {
+          "bytes": 182932,
+          "sha256": "6017edca4ccc29892e6e8cd3ea24dba3b3cfea45b0b29a1a82fad9f88cce30b1"
+        },
+        "inventory.csv": {
+          "bytes": 186965,
+          "sha256": "1e7060861d16cc3b9aa0a281a3e5a7fece5637949967b12c5d3f63dabf68bb96"
+        },
+        "products.csv": {
+          "bytes": 16169,
+          "sha256": "38888de68e1966d2515dc5f2fd1bf4d752f14bae5f60b1649ad9aa72839db183"
+        },
+        "sales.csv": {
+          "bytes": 1339184,
+          "sha256": "ae98b12eece13172fcbc9dfac416a266bb39b36c9fc3cb98b469d3cfb0118966"
+        },
+        "simulated.xlsx": {
+          "bytes": 589252,
+          "sha256": "3f8bcc350b3d8d2be68c2b91470b2fdf5114bc1c53a2dad7ffca0ad3ac7ff7e5"
+        },
+        "sources.csv": {
+          "bytes": 627,
+          "sha256": "825f591585210dbf81be350637f0723331c6672ce887660d1122dc3f8292e5dc"
+        }
+      }
+    },
+    "batch-101": {
+      "counts": {
+        "products": 101,
+        "sales": 3030,
+        "inventory": 101,
+        "costs": 808,
+        "sources": 1
+      },
+      "business_input_sha256": "e3ef5f07c47bab148b988a3401d49e90e12a8a5acf1272c315707af67c3eb04c",
+      "files": {
+        "costs.csv": {
+          "bytes": 184759,
+          "sha256": "69e7a7eb9a559462e22e6d314b37f830d0a1de02797d2d5848101d4fb6522096"
+        },
+        "inventory.csv": {
+          "bytes": 18162,
+          "sha256": "d1ba04c234c6c95a994a3d41e33535ad9655c7a440e48b92a5d33a13d1efb23e"
+        },
+        "products.csv": {
+          "bytes": 16329,
+          "sha256": "e59cd6962cb1e88004d16cd02ac80b6f318c611c585c8240a80f97f4e9f5f982"
+        },
+        "sales.csv": {
+          "bytes": 449634,
+          "sha256": "eeb0c5b5ca50192edbde66d6d4b57b135b6125e3df21aa388b87063b89ac5b9f"
+        },
+        "simulated.xlsx": {
+          "bytes": 220176,
+          "sha256": "eeef87bf353eea549c31e1d670c9c47c8acfe843e3b654de250c826f6d157141"
+        },
+        "sources.csv": {
+          "bytes": 627,
+          "sha256": "34b498bf901c1ec4036047b37142304643361311fdd74db15792f82087540efe"
+        }
+      }
+    },
+    "boundaries-v2": {
+      "contract": "selection-input-v2",
+      "counts": {
+        "products": 6,
+        "sales": 180,
+        "inventory": 12,
+        "costs": 48,
+        "sources": 1
+      },
+      "business_input_sha256": "bcb804aed65247741c960877507b7b7c400477582a4df2140ca599541f312a0e",
+      "files": {
+        "costs.csv": {
+          "bytes": 11098,
+          "sha256": "c4bb3794df3e1151a16f44baba5de18d66a9aebc8392ba2f10d027c5aea3cbed"
+        },
+        "inventory.csv": {
+          "bytes": 2704,
+          "sha256": "33dd4194993a57b0f3ae78020f2a07dad06d31a288789ff695e807d62d191212"
+        },
+        "products.csv": {
+          "bytes": 1117,
+          "sha256": "56b8cd17e72fa6596c477f27936ce89fd3fc8c4d1f9d4c7713826e0e19326526"
+        },
+        "sales.csv": {
+          "bytes": 26524,
+          "sha256": "08e06790f82c782d780464db55d0ea0f703ac8e5422b63d19ba603a325c77fdc"
+        },
+        "simulated.xlsx": {
+          "bytes": 22183,
+          "sha256": "0b60ad64ca26ff0dc208d3ba4b67763a828836e77d07b62c8d2bf7aed4a7c5b4"
+        },
+        "sources.csv": {
+          "bytes": 627,
+          "sha256": "34b498bf901c1ec4036047b37142304643361311fdd74db15792f82087540efe"
+        }
+      }
+    }
+  },
+  "hand_expected": {
+    "A": [
+      [
+        "14.00",
+        "0.70",
+        "153.30"
+      ],
+      [
+        "60.00",
+        "3.00",
+        "657.00"
+      ]
+    ],
+    "B": [
+      [
+        "10.00",
+        "0.50",
+        "109.50"
+      ],
+      [
+        "10.00",
+        "0.50",
+        "109.50"
+      ]
+    ],
+    "C": [
+      [
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "42.00",
+        "2.10",
+        "459.90"
+      ]
+    ],
+    "D": [
+      [
+        "0.00",
+        "0.30",
+        "-0.30"
+      ],
+      [
+        "42.00",
+        "2.60",
+        "459.40"
+      ]
+    ],
+    "I": [
+      [
+        "0.00",
+        "0.70",
+        "-0.70"
+      ],
+      [
+        "0.00",
+        "3.00",
+        "-3.00"
+      ]
+    ],
+    "J": [
+      [
+        "2.00",
+        "0.40",
+        "21.60"
+      ],
+      [
+        "2.00",
+        "0.40",
+        "21.60"
+      ]
+    ]
+  },
+  "expected_origin": "Approved spec.md 16.6 literals, not application output; tuples are sold/storage/profit for 7 then 30 days",
+  "boundary_expected": {
+    "E": [
+      "2.00",
+      "48.00"
+    ],
+    "F": [
+      "0.00",
+      "46.00"
+    ],
+    "G": [
+      "0.00",
+      "2.00"
+    ],
+    "H": [
+      "0.00",
+      "0.00"
+    ],
+    "MID": [
+      "0.00",
+      "46.00"
+    ],
+    "EXACT": [
+      "2.00",
+      "48.00"
+    ]
+  }
+}
