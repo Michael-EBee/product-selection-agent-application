@@ -72,7 +72,7 @@ function App() {
               </Form>
             </Card>} />
           <Route path="/workspaces/:scope" element={identity ?
-            <Workspace identity={identity} t={t} changeScope={value => scope.mutate(value)} busy={scope.isPending}
+            <Workspace identity={identity} t={t} locale={locale} changeScope={value => scope.mutate(value)} busy={scope.isPending}
               error={scope.error ?? logout.error} expired={() => { void replaceSession(null); }} /> : <Navigate replace to="/login" />} />
           <Route path="*" element={<Navigate replace to={identity ? `/workspaces/${identity.scope}` : '/login'} />} />
         </Routes>}
@@ -80,8 +80,8 @@ function App() {
   </ConfigProvider>;
 }
 
-function Workspace({ identity, t, changeScope, busy, error, expired }: {
-  identity: Identity; t: Messages; changeScope: (scope: Scope) => void; busy: boolean;
+function Workspace({ identity, t, locale, changeScope, busy, error, expired }: {
+  identity: Identity; t: Messages; locale:Locale; changeScope: (scope: Scope) => void; busy: boolean;
   error: unknown; expired: () => void;
 }) {
   const { scope } = useParams();
@@ -115,7 +115,7 @@ function Workspace({ identity, t, changeScope, busy, error, expired }: {
         ]} />
       </Card>
       <WorkerStatus key={`worker/${identity.username}/${identity.scope}`} identity={identity} t={t} expired={expired}/>
-      <Imports key={`${identity.username}/${identity.scope}`} identity={identity} t={t} expired={expired} />
+      <Imports key={`${identity.username}/${identity.scope}`} identity={identity} t={t} locale={locale} expired={expired} />
       <SubmissionBoard identity={identity} t={t} expired={expired}/>
       <Card title={t.permissions}>
         <Alert className="feedback" type="info" title={t.availability} />

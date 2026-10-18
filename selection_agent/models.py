@@ -270,3 +270,36 @@ class CommandReceipt(Base):
     signature: Mapped[str] = mapped_column(String(64))
     result: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[int] = mapped_column()
+
+
+class AiRequest(Base):
+    __tablename__ = 'ai_requests'
+    __table_args__ = (
+        ForeignKeyConstraint(['analysis_id','version_id','scope'], ['analysis_jobs.id','analysis_jobs.version_id','analysis_jobs.scope']),
+        ForeignKeyConstraint(['retry_of_id','analysis_id','scope'], ['ai_requests.id','ai_requests.analysis_id','ai_requests.scope']),
+        UniqueConstraint('id','analysis_id','scope'), UniqueConstraint('actor_id','scope','request_key'),
+        CheckConstraint("status IN ('queued','running','completed','failed')"),
+        CheckConstraint("language IN ('zh','en')"), CheckConstraint("provider_kind IN ('disabled','stub')"),
+        Index('uq_ai_running', 'status', unique=True, sqlite_where=text("status = 'running'")),
+    )
+    sequence: Mapped[int] = mapped_column(primary_key=True,autoincrement=True)
+    id: Mapped[str] = mapped_column(String(36),unique=True)
+    analysis_id: Mapped[str] = mapped_column(String(36),index=True)
+    version_id: Mapped[str] = mapped_column(String(36))
+    scope: Mapped[str] = mapped_column(String(16))
+    actor_id: Mapped[str] = mapped_column(ForeignKey('users.id'))
+    actor_name: Mapped[str] = mapped_column(String(64))
+    request_key: Mapped[str] = mapped_column(String(100))
+    language: Mapped[str] = mapped_column(String(2))
+    status: Mapped[str] = mapped_column(String(16))
+    provider_kind: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[float] = mapped_column()
+    started_at: Mapped[float | None] = mapped_column()
+    finished_at: Mapped[float | None] = mapped_column()
+    failure_code: Mapped[str | None] = mapped_column(String(40))
+    retry_of_id: Mapped[str | None] = mapped_column(String(36))
+    selection: Mapped[dict] = mapped_column(JSON)
+    request_body: Mapped[dict] = mapped_column(JSON)
+    sent_body: Mapped[dict | None] = mapped_column(JSON)
+    evidence_map: Mapped[dict] = mapped_column(JSON)
+    answer: Mapped[dict | None] = mapped_column(JSON)

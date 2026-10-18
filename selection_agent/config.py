@@ -10,6 +10,9 @@ class Settings:
     public_origin: str = "http://127.0.0.1:8000"
     session_seconds: int = 8 * 60 * 60
     import_reserve_bytes: int = 50_000_000
+    ai_mode: str = 'disabled'
+    ai_timeout_seconds: float = 60
+    ai_stub_fault: str = 'none'
 
     def __post_init__(self):
         parsed = urlsplit(self.public_origin)
@@ -19,6 +22,10 @@ class Settings:
             raise ValueError("Non-local origins require HTTPS")
         if self.session_seconds <= 0:
             raise ValueError("Session lifetime must be positive")
+        if self.ai_mode not in {'disabled','stub'} or not 0 < self.ai_timeout_seconds <= 60:
+            raise ValueError('AI is disabled or local stub only, with a deadline at most 60 seconds')
+        if self.ai_stub_fault not in {'none','timeout','rate_limit','auth','network','empty','conflict'}:
+            raise ValueError('Unknown local test-double fault')
 
     @property
     def database_path(self) -> Path:
@@ -33,4 +40,7 @@ class Settings:
         return cls(
             data_dir=Path(os.environ.get("SELECTION_DATA_DIR", "runtime")),
             public_origin=os.environ.get("SELECTION_PUBLIC_ORIGIN", "http://127.0.0.1:8000"),
+            ai_mode=os.environ.get('SELECTION_AI_MODE','disabled'),
+            ai_timeout_seconds=float(os.environ.get('SELECTION_AI_TIMEOUT_SECONDS','60')),
+            ai_stub_fault=os.environ.get('SELECTION_AI_STUB_FAULT','none'),
         )

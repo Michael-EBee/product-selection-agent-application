@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Descriptions, Pagination, Select, Space, Spin, Table, Tag, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type DataVersion, type Identity, type ImportFile, type ImportIssue, type ContractVersion } from './api';
-import type { Messages } from './i18n';
+import type { Locale, Messages } from './i18n';
 import { Analyses } from './Analyses';
 import { SourceReviews } from './Decisions';
 
 const groups = ['products', 'sales', 'inventory', 'costs', 'sources'] as const;
 const active = (v: DataVersion) => ['queued', 'validating'].includes(v.status);
 
-export function Imports({ identity, t, expired }: { identity: Identity; t: Messages; expired: () => void }) {
+export function Imports({ identity, t, locale, expired }: { identity: Identity; t: Messages; locale:Locale; expired: () => void }) {
   const cache = useQueryClient();
   const scope = identity.scope;
   const key = ['imports', identity.username, scope];
@@ -71,7 +71,7 @@ export function Imports({ identity, t, expired }: { identity: Identity; t: Messa
       <Pagination current={offset / 20 + 1} pageSize={20} total={listing.data?.total ?? 0} showSizeChanger={false}
         onChange={page => setOffset((page - 1) * 20)} />
     </Card>
-    {selected && (detail.isPending ? <Spin /> : detail.data && <VersionDetail key={selected} version={detail.data} identity={identity} t={t} expired={expired} />)}
+    {selected && (detail.isPending ? <Spin /> : detail.data && <VersionDetail key={selected} version={detail.data} identity={identity} t={t} locale={locale} expired={expired} />)}
   </>;
 }
 
@@ -84,7 +84,7 @@ function Issues({ issues, t }: { issues: ImportIssue[]; t: Messages }) {
   ]} />;
 }
 
-function VersionDetail({ version, identity, t, expired }: { version: DataVersion; identity: Identity; t: Messages; expired: () => void }) {
+function VersionDetail({ version, identity, t, locale, expired }: { version: DataVersion; identity: Identity; t: Messages; locale:Locale; expired: () => void }) {
   const [group, setGroup] = useState<string>('products');
   const [offset, setOffset] = useState(0);
   const scope = identity.scope;
@@ -136,5 +136,5 @@ function VersionDetail({ version, identity, t, expired }: { version: DataVersion
     {reports.data?.map(r => <Card key={r.id} title={r.id} className="feedback">
       <pre>{JSON.stringify(r.context, null, 2)}</pre><Issues issues={r.issues} t={t} />
     </Card>)}
-  </Card>{version.status === 'ready' && <Analyses version={version} identity={identity} t={t} expired={expired} />}</>;
+  </Card>{version.status === 'ready' && <Analyses version={version} identity={identity} t={t} locale={locale} expired={expired} />}</>;
 }

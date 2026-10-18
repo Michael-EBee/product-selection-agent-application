@@ -21,6 +21,8 @@ export type ScenarioInput = components['schemas']['ScenarioInput'];
 export type ScenarioView = components['schemas']['ScenarioView'];
 export type ScenarioPreview = components['schemas']['ScenarioPreview'];
 export type StoragePlan = components['schemas']['StoragePlan'];
+export type AiRequest = components['schemas']['AiRequestView'];
+export type QuestionInput = components['schemas']['QuestionInput'];
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
@@ -41,6 +43,11 @@ function write<T>(path: string, body: unknown, csrf?: string): Promise<T> {
 }
 
 export const api = {
+  aiStatus: (scope:Scope,signal?:AbortSignal) => request<components['schemas']['AiStatus']>(`/workspaces/${scope}/ai/status`,{signal}),
+  conversation: (scope:Scope,id:string,offset:number,signal?:AbortSignal) => request<components['schemas']['ConversationView']>(`/workspaces/${scope}/analyses/${id}/conversation?offset=${offset}`,{signal}),
+  question: (scope:Scope,id:string,body:QuestionInput,csrf:string) => write<AiRequest>(`/workspaces/${scope}/analyses/${id}/questions`,body,csrf),
+  aiRequest: (scope:Scope,id:string,signal?:AbortSignal) => request<AiRequest>(`/workspaces/${scope}/ai/requests/${id}`,{signal}),
+  retryAi: (scope:Scope,id:string,key:string,language:'zh'|'en',csrf:string) => write<AiRequest>(`/workspaces/${scope}/ai/requests/${id}/retry`,{request_key:key,language},csrf),
   async session(signal?: AbortSignal): Promise<Identity | null> {
     try { return await request<Identity>('/session', { signal }); }
     catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error; }

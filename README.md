@@ -1,6 +1,6 @@
 # 库存选品工作台
 
-当前提供账号／用途、五组模板导入、两类商品推荐及来源复核／团队决定：已有商品销售优先级与待验证的新上架候选，含 7／30 天结果、七项费用、独立排名、历史滚动周、精确依据与固定历史。主管可追加来源复核、采纳／驳回，选品人员可提交、撤回和关联重新考虑；队列取消、100 SKU 分批、心跳、中断失败、关联整次重试和延期情景已实现，完整备份恢复仍待后续任务。
+当前提供账号／用途、五组模板导入、两类商品推荐及来源复核／团队决定：已有商品销售优先级与待验证的新上架候选，含 7／30 天结果、七项费用、独立排名、历史滚动周、精确依据与固定历史。主管可追加来源复核、采纳／驳回，选品人员可提交、撤回和关联重新考虑；队列取消、100 SKU 分批、心跳、中断失败、关联整次重试、延期情景及本地替身解释已实现，完整备份恢复仍待后续任务。
 
 技术方向：FastAPI + SQLite + React / TypeScript + Vite + Ant Design。任务与验收见 [.scratch/selection-agent/plan.md](.scratch/selection-agent/plan.md)。
 
@@ -48,6 +48,8 @@ Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止�
 
 延期情景在 SKU 详情逐条指定供应记录，独立确认到仓／可售日期及仓储处理；预览不保存，明确保存后按父分析全部 SKU 重算。原数据、父分析和旧决定不变，普通主管只读。操作和模拟案例见 [延期情景与固定历史](docs/delay-scenarios.md)。
 
+已完成分析可选择商品、主题和必要历史发起解释／追问。默认关闭模型访问，显示未配置；显式本地 `SELECTION_AI_MODE=stub` 才生成“模拟回复／测试替身”，需另开相同配置的 `python -m selection_agent.cli ai-worker`。AI 队列与业务 worker 独立，失败可手动关联重试，固定结果和审批继续可用。发送白名单、审计、60 秒期限和自由文本检查限制见 [固定分析的解释与追问](docs/ai-explanations.md)。
+
 日内可售时刻使用兼容扩展 [selection-input-v2](docs/import-contract-v2.md)，界面选择“包含日内时刻”后下载对应模板；v1 默认及历史不变。计算规则、持久任务和 API 见 [商品分析](docs/product-recommendations.md)。评估前检查 API `POST /api/workspaces/{scope}/versions/{id}/context-checks` 仍可独立使用，明确 `evaluation_date`、`timezone`、`skus`、逐 SKU `history_sources` 与 `assumptions`；只检查条件，不生成推荐。
 
 演示账号为 `demo_selector`、`demo_supervisor`、`demo_owner`，均只获测试用途。**演示假密码统一为 `DEMO_ONLY_Local_Test_123`，仅用于本机模拟演示，不能作为真实账号凭据。** 最后一个账号在测试用途具有所有者权限，仍记录同一个实际账号。应用不提供公开注册或浏览器角色修改。
@@ -67,7 +69,7 @@ Web 与 worker 各只运行一个实例；worker 用操作系统文件锁防止�
 
 需要前端热更新时，在启动后端前设置 `SELECTION_PUBLIC_ORIGIN=http://127.0.0.1:5173`，在 frontend 执行 `npm run dev`，从 5173 访问；Vite 将 `/api` 代理到 8000。浏览器 Origin 必须与配置相同，禁止用关闭来源检查的方式处理地址不一致。
 
-SQLite 使用回滚日志。当前链接版本 3.43.1 不启用 WAL；Web、worker、迁移与维护命令均复用连接工厂，在每个新连接开启外键。迁移为 Alembic 版本 0005，扩展取消／关联重试、批次和心跳；在同一立即事务内重建分析父表以扩展状态，暂缓外键检查并完整重插原行，提交前核对外键，保持原账号、输入、结果、复核与决定。不提供破坏性 downgrade，完整备份恢复在后续任务验证。
+SQLite 使用回滚日志。当前链接版本 3.43.1 不启用 WAL；Web、worker、迁移与维护命令均复用连接工厂，在每个新连接开启外键。Alembic 当前版本 0007：0005 扩展取消／关联重试、批次和心跳，在同一立即事务内重建分析父表并核对外键；0006／0007 分别追加情景和 AI 请求表，保持原账号、输入、结果、复核与决定。不提供破坏性 downgrade，完整备份恢复在后续任务验证。
 
 ## 验证与契约
 
@@ -92,7 +94,7 @@ npx --no-install playwright install chromium
 npm run test:e2e
 ```
 
-浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定和历史。队列回归另在独立 runtime/e2e-queue-* 目录启动回环 8012，手动控制一次 worker 与明确模拟存储故障，验证取消／重试／计时；端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012 均不得被已有服务占用。截图和失败记录不进入 Git。
+浏览器测试在独立 runtime/e2e-* 数据目录预置明确模拟账号、启动回环 8011，覆盖中英文、用途／角色、导入、推荐、来源复核、决定、历史及本地替身解释。队列回归另在独立 runtime/e2e-queue-* 目录启动回环 8012；AI 未配置／Web 重启／手动重试回归在独立 runtime/e2e-ai-* 目录启动回环 8013，手动控制 worker。端口已占用即拒绝。浏览器每个流程只允许其所属回环源，不接触已有 runtime 数据库。需先 build，且 8011／8012／8013 均不得被已有服务占用。截图和失败记录不进入 Git。
 
 修改 API 后，根目录执行 `python -m selection_agent.cli export-openapi`（使用项目虚拟环境 Python），再在 frontend 执行 `npm run api:generate`；提交并复核 openapi.json 与生成类型的差异。前端类型来自后端契约，不手写平行身份合同。查询键区分用途及账号，切换／退出取消旧请求并清空缓存，写操作关闭自动重试。
 
@@ -106,4 +108,4 @@ npm run test:e2e
 
 导入新增依赖审查见 [dependencies-02.md](.scratch/selection-agent/dependencies-02.md)，本地实现证据见 [acceptance-02.md](.scratch/selection-agent/acceptance-02.md)。
 
-当前没有模型配置、Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.09MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。
+当前没有实际模型适配器、Amazon API、真实业务样本验证、服务器访问或部署；模型模式仅 disabled／本地 stub。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.14MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。

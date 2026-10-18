@@ -86,6 +86,8 @@ def create_app(settings: Settings | None = None, clock=time.time):
         from .imports import recover_receivers
         from starlette.concurrency import run_in_threadpool
         await run_in_threadpool(recover_receivers, settings, database)
+        from .ai_worker import recover_ai
+        await run_in_threadpool(recover_ai,database)
         yield
         database.engine.dispose()
 
@@ -161,6 +163,8 @@ def create_app(settings: Settings | None = None, clock=time.time):
     register_decision_routes(app, settings, database, authorize)
     from .scenarios import register_scenario_routes
     register_scenario_routes(app, settings, database, authorize)
+    from .ai_routes import register_ai_routes
+    register_ai_routes(app,settings,database,authorize)
 
     @app.get("/api/session", response_model=SessionView)
     def current(request: Request):

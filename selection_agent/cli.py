@@ -21,6 +21,8 @@ def main():
     commands.add_parser("seed-demo")
     worker = commands.add_parser('worker')
     worker.add_argument('--once', action='store_true')
+    ai_worker=commands.add_parser('ai-worker')
+    ai_worker.add_argument('--once',action='store_true')
     samples = commands.add_parser('write-samples')
     samples.add_argument('directory', type=Path)
     samples.add_argument('--skus', type=int, default=1)
@@ -48,6 +50,10 @@ def main():
     if args.command == 'worker':
         from .worker import serve
         serve(settings, once=args.once)
+        return
+    if args.command=='ai-worker':
+        from .ai_worker import serve_ai
+        serve_ai(settings,once=args.once)
         return
     if args.command == "export-openapi":
         from .app import create_app
