@@ -1,9 +1,9 @@
 # 02：五组文件导入与问题报告
 
-Status: draft
-Triage: needs-triage
-Blocked by: 01
-Execution authorization: 未授予
+Status: claimed
+Triage: ready-for-agent
+Blocked by: 无（01 resolved）
+Execution authorization: 2026-10-18 用户要求按已批准计划启动专门工程会话；本卡本地模拟实现、验证、审查、项目内隔离依赖及提交获准。实际模型、真实数据外发和服务器操作不在范围内。
 
 ## What to build
 
@@ -24,6 +24,8 @@ Execution authorization: 未授予
 HTTP 上传实际生成的模拟文件，并从 React 检查定位与状态。覆盖 AC01–AC03、AC06、AC16 的输入条件及第 17.5 节；推荐数值与最终来源核验分别在后续卡完成。真实 Amazon／ERP、税费映射仍未验证。
 
 ## Comments
+
+2026-10-18：工程窗口承接启动指令，核对根目录及干净 HEAD `be823312f7e50a4464a2db36cfb7f4c58dc37941`，按 ask-matt → implement → tdd 开展 02。不重复任务 01，不引用相邻旧控制仓库关口；服务器仍为最终交付目标，本卡只验证本地模拟输入。
 
 2026-10-17：仅模板／导入实施草案；没有创建模板成品或读取真实业务文件。
 
