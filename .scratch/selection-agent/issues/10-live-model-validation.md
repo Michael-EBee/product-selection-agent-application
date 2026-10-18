@@ -1,9 +1,9 @@
 # 10：glm-4.7-flash 实际服务验证
 
-Status: draft
-Triage: needs-triage
-Blocked by: 09
-Execution authorization: 未授予
+Status: in-progress
+Triage: ready-for-agent
+Blocked by: 无（09 resolved；实际请求仍待凭据及具体调用授权）
+Execution authorization: 2026-10-18 用户要求“继续”，并明确选择“尚未配置，先完成本地适配和调用前检查”。本轮仅本地适配、HTTP 替身验证、官方公开资料核对和提交；不得调用实际模型、读取实际凭据或发送业务摘要。
 
 ## What to build
 
@@ -28,3 +28,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：条件性后续任务，没有调用授权、凭据读取或服务请求。
+
+2026-10-18：从干净提交 14dbb0b811f3300c415fc1cf3b4fcf3302d92dcc 认领本卡的本地准备部分。服务端固定 glm-4.7-flash 及官方中国端点，默认关闭发送；本地 HTTP 边界验证报文、错误、期限、审计和业务不变，补充安全配置与调用前检查。未取得凭据和具体实际调用范围前，本卡全部实际服务验收项继续未验证，不标 resolved。
