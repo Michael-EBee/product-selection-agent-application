@@ -94,7 +94,7 @@ def history_reference(history, sources, start, usable, bad_locations):
                         for s in sorted(sources, key=lambda s: s['values']['source_id'])]}
 
 
-def calculate(groups, context, static_issues):
+def calculate(groups, context, static_issues, on_batch=None):
     problems = check_context(groups, context, static_issues)
     start = datetime.combine(date.fromisoformat(context['evaluation_date']), time(), ZoneInfo(context['timezone']))
     d = start.date()
@@ -256,6 +256,9 @@ def calculate(groups, context, static_issues):
                        'windows': windows, 'trajectory': trajectory, 'daily_rate': exact(r),
                        'unit_parameters': {k: exact(v) for k, v in unit.items()}, 'supply_dates': plan_evidence,
                        'evidence': list(unique_evidence.values())})
+        if on_batch and (len(result)%100==0 or len(result)==len(context['skus'])):
+            first=((len(result)-1)//100)*100
+            on_batch(result[first:])
     for h in (7, 30):
         for kind in ('listed', 'new'):
             order = sorted((x for x in result if x['recommendation_type'] == kind and (x['sku'], h) in ranking_values),

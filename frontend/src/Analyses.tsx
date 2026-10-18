@@ -4,11 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type Analysis, type AnalysisInput, type DataVersion, type Identity, type ResultDetail, type WindowResult } from './api';
 import type { Messages } from './i18n';
 import { CandidateActions } from './Decisions';
+import { AnalysisLifecycle } from './AnalysisLifecycle';
 
 const active = (job: Analysis) => ['queued', 'running'].includes(job.status);
 const valueText = (v: { display: string } | null | undefined, t: Messages) => v?.display ?? t.unknownResult;
 const precision = (v: { numerator: string; denominator: string } | null | undefined, t: Messages) => v ? `${v.numerator} / ${v.denominator}` : t.unknownResult;
-const statusText = (status: string, t: Messages) => status === 'queued' ? t.analysisQueued : status === 'running' ? t.analysisRunning : status === 'completed' ? t.analysisCompleted : t.analysisFailed;
+const statusText = (status: string, t: Messages) => status === 'queued' ? t.analysisQueued : status === 'running' ? t.analysisRunning : status === 'completed' ? t.analysisCompleted : status==='cancelled'?t.analysisCancelled:t.analysisFailed;
 const label = (code: string, t: Messages) => t[code as keyof Messages] ?? code;
 
 export function Analyses({ version, identity, t, expired }: { version: DataVersion; identity: Identity; t: Messages; expired: () => void }) {
@@ -94,6 +95,8 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
       ]} />
       <Alert type={current.data.status === 'failed' ? 'error' : current.data.status === 'completed' ? 'success' : 'info'}
         title={statusText(current.data.status, t)} description={current.data.failure_code ? label(current.data.failure_code, t) : `${current.data.completed_skus} / ${current.data.total_skus} SKU`} />
+      <AnalysisLifecycle key={current.data.id} job={current.data} identity={identity} t={t} expired={expired}
+        select={id=>setSelected(old=>old===current.data.id?id:old)}/>
       {current.data.status === 'completed' && <Results key={current.data.id} job={current.data} identity={identity} t={t} expired={expired} />}
     </>}
   </Card>;

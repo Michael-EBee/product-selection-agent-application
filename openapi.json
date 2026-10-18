@@ -1,6 +1,28 @@
 {
   "components": {
     "schemas": {
+      "AnalysisCommandResult": {
+        "properties": {
+          "executed": {
+            "title": "Executed",
+            "type": "boolean"
+          },
+          "job": {
+            "$ref": "#/components/schemas/AnalysisView"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "executed",
+          "reason",
+          "job"
+        ],
+        "title": "AnalysisCommandResult",
+        "type": "object"
+      },
       "AnalysisInput": {
         "additionalProperties": false,
         "properties": {
@@ -47,8 +69,109 @@
         "title": "AnalysisPage",
         "type": "object"
       },
+      "AnalysisTiming": {
+        "properties": {
+          "execution_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Seconds"
+          },
+          "precheck_and_execution_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precheck And Execution Seconds"
+          },
+          "queue_seconds": {
+            "title": "Queue Seconds",
+            "type": "integer"
+          },
+          "receive_started_at": {
+            "title": "Receive Started At",
+            "type": "integer"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "validation_finished_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Finished At"
+          },
+          "validation_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Seconds"
+          },
+          "validation_started_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Started At"
+          }
+        },
+        "required": [
+          "receive_started_at",
+          "received_at",
+          "validation_started_at",
+          "validation_finished_at",
+          "validation_seconds",
+          "queue_seconds",
+          "execution_seconds",
+          "precheck_and_execution_seconds"
+        ],
+        "title": "AnalysisTiming",
+        "type": "object"
+      },
       "AnalysisView": {
         "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchView"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "completed_batches": {
+            "title": "Completed Batches",
+            "type": "integer"
+          },
           "completed_skus": {
             "title": "Completed Skus",
             "type": "integer"
@@ -99,6 +222,32 @@
             "title": "Id",
             "type": "string"
           },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "retry_of_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry Of Id"
+          },
           "rule_version": {
             "title": "Rule Version",
             "type": "string"
@@ -130,6 +279,20 @@
             "title": "Status",
             "type": "string"
           },
+          "timing": {
+            "$ref": "#/components/schemas/AnalysisTiming"
+          },
+          "total_batches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Batches"
+          },
           "total_skus": {
             "title": "Total Skus",
             "type": "integer"
@@ -153,9 +316,39 @@
           "failure_code",
           "fingerprint",
           "total_skus",
-          "completed_skus"
+          "completed_skus",
+          "retry_of_id",
+          "published_at",
+          "total_batches",
+          "completed_batches",
+          "batches",
+          "owner_name",
+          "timing"
         ],
         "title": "AnalysisView",
+        "type": "object"
+      },
+      "BatchView": {
+        "properties": {
+          "finished_at": {
+            "title": "Finished At",
+            "type": "integer"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "sku_count": {
+            "title": "Sku Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "sku_count",
+          "finished_at"
+        ],
+        "title": "BatchView",
         "type": "object"
       },
       "Blocker": {
@@ -227,6 +420,22 @@
           "eligibility"
         ],
         "title": "CandidateHistory",
+        "type": "object"
+      },
+      "Command": {
+        "additionalProperties": false,
+        "properties": {
+          "request_key": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Request Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_key"
+        ],
+        "title": "Command",
         "type": "object"
       },
       "CommandResult": {
@@ -2153,6 +2362,83 @@
         "title": "WithdrawInput",
         "type": "object"
       },
+      "WorkerView": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat At"
+          },
+          "instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance Id"
+          },
+          "stale_after_seconds": {
+            "default": 10,
+            "title": "Stale After Seconds",
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "never_started",
+              "available",
+              "unavailable",
+              "stopped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          }
+        },
+        "required": [
+          "state",
+          "available",
+          "instance_id",
+          "started_at",
+          "heartbeat_at",
+          "stopped_at"
+        ],
+        "title": "WorkerView",
+        "type": "object"
+      },
       "WorkspaceView": {
         "properties": {
           "effective_test_owner": {
@@ -3067,6 +3353,118 @@
         "summary": "Detail"
       }
     },
+    "/api/workspaces/{scope}/analyses/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancel_api_workspaces__scope__analyses__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Cancel"
+      }
+    },
     "/api/workspaces/{scope}/analyses/{job_id}/results": {
       "get": {
         "operationId": "results_api_workspaces__scope__analyses__job_id__results_get",
@@ -3201,6 +3599,118 @@
           }
         },
         "summary": "Results"
+      }
+    },
+    "/api/workspaces/{scope}/analyses/{job_id}/retry": {
+      "post": {
+        "operationId": "retry_api_workspaces__scope__analyses__job_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Retry"
       }
     },
     "/api/workspaces/{scope}/analyses/{job_id}/sku": {
@@ -5163,6 +5673,99 @@
           }
         },
         "summary": "Review"
+      }
+    },
+    "/api/workspaces/{scope}/worker": {
+      "get": {
+        "operationId": "worker_status_api_workspaces__scope__worker_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Worker Status"
       }
     }
   }

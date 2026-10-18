@@ -16,6 +16,7 @@ export type ReviewInput = components['schemas']['ReviewInput'];
 export type ReviewView = components['schemas']['ReviewView'];
 export type Submission = components['schemas']['SubmissionView'];
 export type CommandResult = components['schemas']['CommandResult'];
+export type AnalysisCommandResult = components['schemas']['AnalysisCommandResult'];
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
@@ -57,6 +58,8 @@ export const api = {
   withdraw: (scope:Scope, id:string, body:components['schemas']['WithdrawInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/withdraw`, body, csrf),
   decide: (scope:Scope, id:string, body:components['schemas']['DecisionInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/decide`, body, csrf),
   analyze: (scope: Scope, body: AnalysisInput, csrf: string) => write<Analysis>(`/workspaces/${scope}/analyses`, body, csrf),
+  worker: (scope:Scope,signal?:AbortSignal) => request<components['schemas']['WorkerView']>(`/workspaces/${scope}/worker`,{signal}),
+  analysisCommand: (scope:Scope,id:string,action:'cancel'|'retry',key:string,csrf:string) => write<AnalysisCommandResult>(`/workspaces/${scope}/analyses/${id}/${action}`,{request_key:key},csrf),
   analyses: (scope: Scope, version: string, offset: number, signal?: AbortSignal) => request<components['schemas']['AnalysisPage']>(`/workspaces/${scope}/analyses?version_id=${encodeURIComponent(version)}&offset=${offset}`, { signal }),
   analysis: (scope: Scope, id: string, signal?: AbortSignal) => request<Analysis>(`/workspaces/${scope}/analyses/${id}`, { signal }),
   analysisResults: (scope: Scope, id: string, window: 7 | 30, offset: number, kind: 'listed' | 'new', signal?: AbortSignal) => request<components['schemas']['ResultsPage']>(`/workspaces/${scope}/analyses/${id}/results?window=${window}&offset=${offset}&kind=${kind}`, { signal }),

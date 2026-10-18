@@ -345,7 +345,9 @@ def test_full_scope_results_and_fingerprint_match_between_csv_and_xlsx(tmp_path)
     fingerprints = []
     for name, files in [('csv', csv_payload(groups)), ('xlsx', [('SIM-load.xlsx', 'workbook', workbook.read_bytes())])]:
         vid = upload(client, files)
+        validation_started=time.perf_counter()
         assert run_once(settings)
+        validation_seconds=time.perf_counter()-validation_started
         started = time.perf_counter()
         job = client.post('/api/workspaces/formal/analyses', json={
             'version_id': vid, 'request_key': f'SIM-LOAD-{name}', 'context': context([f'{i:04}' for i in range(1, 101)])}).json()
@@ -363,7 +365,11 @@ def test_full_scope_results_and_fingerprint_match_between_csv_and_xlsx(tmp_path)
         assert all(r['windows']['30']['sold']['display'] == '60.00' and r['windows']['30']['profit']['display'] == '510.00' for r in records)
         assert len(client.get(path + '/sku?sku=0100').json()['trajectory']) == 30
         fingerprints.append(state['fingerprint'])
-        print(json.dumps({'format': name, 'analysis_submit_to_full_read_seconds': round(time.perf_counter() - started, 3), 'skus': len(records), 'fingerprint': state['fingerprint']}))
+        finished=time.perf_counter()
+        assert state['timing']['precheck_and_execution_seconds'] is not None
+        print(json.dumps({'format': name,'validation_seconds_monotonic':round(validation_seconds,3),
+            'validation_to_full_read_seconds':round(finished-validation_started,3),
+            'analysis_submit_to_full_read_seconds':round(finished-started,3),'skus':len(records),'fingerprint':state['fingerprint']}))
     assert fingerprints[0] == fingerprints[1]
 
 

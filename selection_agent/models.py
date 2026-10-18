@@ -98,7 +98,8 @@ class AnalysisJob(Base):
     __table_args__ = (
         ForeignKeyConstraint(['version_id', 'scope'], ['data_versions.id', 'data_versions.scope']),
         UniqueConstraint('id', 'scope'), UniqueConstraint('owner_id', 'scope', 'request_key'),
-        CheckConstraint("status IN ('queued','running','completed','failed')"),
+        ForeignKeyConstraint(['retry_of_id','scope'],['analysis_jobs.id','analysis_jobs.scope']),
+        CheckConstraint("status IN ('queued','running','completed','failed','cancelled')"),
         Index('uq_analysis_version_scope', 'id', 'version_id', 'scope', unique=True),
     )
     sequence: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -115,6 +116,29 @@ class AnalysisJob(Base):
     finished_at: Mapped[int | None] = mapped_column()
     failure_code: Mapped[str | None] = mapped_column(String(40))
     fingerprint: Mapped[str | None] = mapped_column(String(64))
+    retry_of_id: Mapped[str | None] = mapped_column(String(36))
+    batch_size: Mapped[int | None] = mapped_column()
+    published_at: Mapped[int | None] = mapped_column()
+
+
+class AnalysisBatch(Base):
+    __tablename__ = 'analysis_batches'
+    __table_args__ = (ForeignKeyConstraint(['analysis_id','scope'],['analysis_jobs.id','analysis_jobs.scope']),)
+    analysis_id: Mapped[str] = mapped_column(String(36),primary_key=True)
+    number: Mapped[int] = mapped_column(primary_key=True)
+    scope: Mapped[str] = mapped_column(String(16))
+    sku_count: Mapped[int] = mapped_column()
+    finished_at: Mapped[int] = mapped_column()
+
+
+class WorkerHeartbeat(Base):
+    __tablename__ = 'worker_heartbeat'
+    __table_args__ = (CheckConstraint('id = 1'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    instance_id: Mapped[str] = mapped_column(String(36))
+    started_at: Mapped[float] = mapped_column()
+    heartbeat_at: Mapped[float] = mapped_column()
+    stopped_at: Mapped[float | None] = mapped_column()
 
 
 class AnalysisResult(Base):

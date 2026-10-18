@@ -141,6 +141,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{scope}/analyses/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_workspaces__scope__analyses__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{scope}/analyses/{job_id}/results": {
         parameters: {
             query?: never;
@@ -152,6 +169,23 @@ export interface paths {
         get: operations["results_api_workspaces__scope__analyses__job_id__results_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/analyses/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_api_workspaces__scope__analyses__job_id__retry_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -384,10 +418,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{scope}/worker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Worker Status */
+        get: operations["worker_status_api_workspaces__scope__worker_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalysisCommandResult */
+        AnalysisCommandResult: {
+            /** Executed */
+            executed: boolean;
+            job: components["schemas"]["AnalysisView"];
+            /** Reason */
+            reason: string;
+        };
         /** AnalysisInput */
         AnalysisInput: {
             context: components["schemas"]["EvaluationContext"];
@@ -403,8 +462,31 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** AnalysisTiming */
+        AnalysisTiming: {
+            /** Execution Seconds */
+            execution_seconds: number | null;
+            /** Precheck And Execution Seconds */
+            precheck_and_execution_seconds: number | null;
+            /** Queue Seconds */
+            queue_seconds: number;
+            /** Receive Started At */
+            receive_started_at: number;
+            /** Received At */
+            received_at: number | null;
+            /** Validation Finished At */
+            validation_finished_at: number | null;
+            /** Validation Seconds */
+            validation_seconds: number | null;
+            /** Validation Started At */
+            validation_started_at: number | null;
+        };
         /** AnalysisView */
         AnalysisView: {
+            /** Batches */
+            batches: components["schemas"]["BatchView"][];
+            /** Completed Batches */
+            completed_batches: number;
             /** Completed Skus */
             completed_skus: number;
             /** Context */
@@ -421,6 +503,12 @@ export interface components {
             finished_at: number | null;
             /** Id */
             id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Published At */
+            published_at: number | null;
+            /** Retry Of Id */
+            retry_of_id: string | null;
             /** Rule Version */
             rule_version: string;
             /**
@@ -434,10 +522,22 @@ export interface components {
             started_at: number | null;
             /** Status */
             status: string;
+            timing: components["schemas"]["AnalysisTiming"];
+            /** Total Batches */
+            total_batches: number | null;
             /** Total Skus */
             total_skus: number;
             /** Version Id */
             version_id: string;
+        };
+        /** BatchView */
+        BatchView: {
+            /** Finished At */
+            finished_at: number;
+            /** Number */
+            number: number;
+            /** Sku Count */
+            sku_count: number;
         };
         /** Blocker */
         Blocker: {
@@ -457,6 +557,11 @@ export interface components {
             submissions: components["schemas"]["SubmissionView"][];
             /** Total */
             total: number;
+        };
+        /** Command */
+        Command: {
+            /** Request Key */
+            request_key: string;
         };
         /** CommandResult */
         CommandResult: {
@@ -1057,6 +1162,29 @@ export interface components {
             reason: string;
             /** Request Key */
             request_key: string;
+        };
+        /** WorkerView */
+        WorkerView: {
+            /** Available */
+            available: boolean;
+            /** Heartbeat At */
+            heartbeat_at: number | null;
+            /** Instance Id */
+            instance_id: string | null;
+            /**
+             * Stale After Seconds
+             * @default 10
+             */
+            stale_after_seconds: number;
+            /** Started At */
+            started_at: number | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "never_started" | "available" | "unavailable" | "stopped";
+            /** Stopped At */
+            stopped_at: number | null;
         };
         /** WorkspaceView */
         WorkspaceView: {
@@ -1776,6 +1904,87 @@ export interface operations {
             };
         };
     };
+    cancel_api_workspaces__scope__analyses__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisCommandResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
     results_api_workspaces__scope__analyses__job_id__results_get: {
         parameters: {
             query?: {
@@ -1799,6 +2008,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultsPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    retry_api_workspaces__scope__analyses__job_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisCommandResult"];
                 };
             };
             /** @description Unauthorized */
@@ -3231,6 +3521,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    worker_status_api_workspaces__scope__worker_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerView"];
                 };
             };
             /** @description Unauthorized */

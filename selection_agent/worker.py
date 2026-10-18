@@ -30,15 +30,17 @@ def serve(settings, once=False):
             except OSError:
                 raise SystemExit('A worker is already running for this data directory') from None
         recover_validations(settings)
-        while True:
-            worked = run_once(settings)
-            if not worked:
-                from .analyses import run_analysis_once
-                worked = run_analysis_once(settings)
-            if once:
-                return
-            if not worked:
-                time.sleep(0.5)
+        from .worker_status import monitor
+        with monitor(settings):
+            while True:
+                worked = run_once(settings)
+                if not worked:
+                    from .analyses import run_analysis_once
+                    worked = run_analysis_once(settings)
+                if once:
+                    return
+                if not worked:
+                    time.sleep(0.5)
 
 
 def recover_validations(settings):
@@ -94,6 +96,7 @@ def run_once(settings):
                     for ordinal, row in enumerate(rows):
                         session.add(InputRecord(id=str(uuid4()), version_id=version_id, scope=scope,
                             group=group, ordinal=ordinal, values=row['values'], location=row['location']))
+            session.flush()
             version.status, version.failure_code, version.finished_at = state, failure, int(time.time())
         return True
     finally:
