@@ -44,6 +44,7 @@ test('structured delay previews partial fees, saves a child and compares fixed p
   await expect(page.getByRole('button', { name:'明确保存并重算全部 SKU', exact:true })).toBeEnabled();
   await page.getByRole('combobox', { name:'仓储计划处理', exact:true }).click();
   await page.getByText('提供替换计划', { exact:true }).click();
+  await page.getByLabel('仓储复核依据', { exact:true }).fill('SIMULATED replacement fees reviewed');
   await page.getByRole('button', { name:'添加仓储区间', exact:true }).click();
   await page.getByRole('combobox', { name:'仓储来源 1', exact:true }).click();
   await page.locator('.ant-select-item-option-content').filter({hasText:/^SIM-SOURCE$/}).click();

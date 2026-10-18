@@ -14,9 +14,9 @@ export function ScenarioRecord({ scenario:s, t, select }: { scenario:ScenarioVie
       {key:'parent',label:t.parentAnalysis,children:select?<Button type="link" onClick={()=>select(s.parent_analysis_id)}>{s.parent_analysis_id}</Button>:s.parent_analysis_id},
       {key:'target',label:t.targetSupply,children:`${s.sku} · ${s.target_input_id}`},
       {key:'dates',label:t.supplyDateChanges,children:`${s.original.arrival??'—'} → ${s.proposed.arrival??'—'} / ${s.original.available??'—'} → ${s.proposed.available??'—'}`},
-      {key:'actor',label:t.actualActor,children:`${s.actor_name} · ${new Date(s.created_at*1000).toLocaleString()}`},
+      {key:'actor',label:t.actualActor,children:`${s.actor_name} · ${new Date(s.created_at*1000).toISOString()}`},
       {key:'basis',label:t.delayBasis,children:s.basis},
-      {key:'nature',label:t.factorNature,children:s.nature==='simulated'?t.simulatedAssumption:t.manualAssumption},
+      {key:'nature',label:t.scenarioNature,children:s.nature==='simulated'?t.simulatedAssumption:t.manualAssumption},
       {key:'storage',label:t.storageReview,children:`${label(`storage_${s.storage.mode}`,t)} · ${s.storage.basis}`},
     ]}/>
     {s.storage.plans.length>0&&<details><summary>{t.replacementStorage}</summary><pre>{JSON.stringify(s.storage.plans,null,2)}</pre></details>}
@@ -94,7 +94,7 @@ export function Scenarios({ job, detail, version, identity, t, expired, saved }:
       <label>{t.newArrival}<Input type="date" aria-label={t.newArrival} value={arrival} onChange={e=>setArrival(e.target.value)}/></label>
       <label>{t.newAvailable}<Input aria-label={t.newAvailable} value={available} onChange={e=>setAvailable(e.target.value)}/></label>
       <label>{t.delayBasis}<Input.TextArea aria-label={t.delayBasis} value={basis} maxLength={4000} onChange={e=>setBasis(e.target.value)}/></label>
-      <label>{t.factorNature}<Select className="wide-select" aria-label={t.scenarioNature} value={nature} onChange={setNature}
+      <label>{t.scenarioNature}<Select className="wide-select" aria-label={t.scenarioNature} value={nature} onChange={setNature}
         options={[{value:'plan',label:t.manualAssumption},{value:'simulated',label:t.simulatedAssumption}]}/></label>
       <Typography.Paragraph>{t.originalStorage}: {detail.evidence.map(r=>r.values as Record<string,unknown>).filter(v=>v.item==='w')
         .map(v=>`${v.warehouse_scope}: ${v.valid_from} — ${v.valid_to} / ${v.aud_amount??t.unknownResult} AUD / ${v.source_id}`).join(' · ')||t.unknownResult}</Typography.Paragraph>
