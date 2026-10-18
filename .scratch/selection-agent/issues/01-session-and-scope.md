@@ -1,9 +1,9 @@
 # 01：账号登录与正式／测试范围
 
-Status: draft
-Triage: needs-triage
+Status: claimed
+Triage: ready-for-agent
 Blocked by: None
-Execution authorization: 未授予
+Execution authorization: 2026-10-18；基于提交 096d8810302da878ec379fab74a58ff16dc7ba07，允许本卡本地实现及只读审查后的项目内隔离依赖安装
 
 ## What to build
 
@@ -31,3 +31,5 @@ Execution authorization: 未授予
 2026-10-17：同步已确认前端组合及首日工程化入口，仍为未授权实施草案。
 
 2026-10-17：方案自查补充每连接外键的实施条件；业务对象的实际越范围约束随相关卡一起验证。
+
+2026-10-18：用户对明确询问“批准提交 096d881 的方案与计划，并授权任务 01 本地实现及只读审查后项目内隔离依赖安装”回复“继续”。据此认领本卡，范围不扩展到 02、真实业务数据外发、实际模型调用或服务器操作。启动提交为 096d8810302da878ec379fab74a58ff16dc7ba07，工作区干净。
