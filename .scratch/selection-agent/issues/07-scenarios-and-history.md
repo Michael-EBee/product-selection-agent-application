@@ -1,9 +1,9 @@
 # 07：延期情景与固定历史
 
-Status: draft
-Triage: needs-triage
-Blocked by: 06
-Execution authorization: 未授予
+Status: in-progress
+Triage: ready-for-agent
+Blocked by: 无（06 resolved）
+Execution authorization: 2026-10-18 用户在 06 完成后要求“继续”，承接 07 本地模拟实现、验证、预检和提交；实际模型、真实数据外发及服务器操作仍不在范围内。
 
 ## What to build
 
@@ -25,3 +25,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：情景不依赖 AI，确保模型不可用时可通过结构化入口分析。
+
+2026-10-18：认领 07，启动提交 703a00f27741c54e25078986d883a05b638b035c，工作区干净。以 HTTP 测试先行，复用现行计算规则；仅覆盖明确的一条计划记录和该 SKU 的仓储计划，明确保存后对父分析完整 SKU 范围重算。历史引用、来源复核和原决定保持固定。
