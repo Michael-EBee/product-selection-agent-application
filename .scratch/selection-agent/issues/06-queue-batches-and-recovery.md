@@ -1,9 +1,9 @@
 # 06：持久队列、分批与故障恢复
 
-Status: draft
-Triage: needs-triage
-Blocked by: 04, 05
-Execution authorization: 未授予
+Status: claimed
+Triage: ready-for-agent
+Blocked by: 无（04、05 resolved）
+Execution authorization: 2026-10-18 用户在 05 完成后要求“继续”，承接 06 本地模拟实现、验证、预检和提交；实际模型、真实数据外发及服务器操作仍不在范围内。
 
 ## What to build
 
@@ -26,3 +26,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：任务／恢复闭环草案；若实际实施超出单上下文，按取消竞争与重启恢复等可验子流程拆卡并更新计划后再继续。
+
+2026-10-18：从干净提交 `dec0054d88533ceab7c9a8e6b31530f925e0d3f3` 认领。复用 HTTP／真实数据库／独立 worker／浏览器测试边界；先补取消和重试回归，再接批次、心跳与真实进程恢复。仅在本项目虚拟环境及运行目录工作，不新增依赖。
