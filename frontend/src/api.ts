@@ -17,6 +17,10 @@ export type ReviewView = components['schemas']['ReviewView'];
 export type Submission = components['schemas']['SubmissionView'];
 export type CommandResult = components['schemas']['CommandResult'];
 export type AnalysisCommandResult = components['schemas']['AnalysisCommandResult'];
+export type ScenarioInput = components['schemas']['ScenarioInput'];
+export type ScenarioView = components['schemas']['ScenarioView'];
+export type ScenarioPreview = components['schemas']['ScenarioPreview'];
+export type StoragePlan = components['schemas']['StoragePlan'];
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
@@ -58,6 +62,9 @@ export const api = {
   withdraw: (scope:Scope, id:string, body:components['schemas']['WithdrawInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/withdraw`, body, csrf),
   decide: (scope:Scope, id:string, body:components['schemas']['DecisionInput'], csrf:string) => write<CommandResult>(`/workspaces/${scope}/submissions/${id}/decide`, body, csrf),
   analyze: (scope: Scope, body: AnalysisInput, csrf: string) => write<Analysis>(`/workspaces/${scope}/analyses`, body, csrf),
+  supplyPlans: (scope:Scope, id:string, sku:string, signal?:AbortSignal) => request<components['schemas']['SupplyPlanView'][]>(`/workspaces/${scope}/analyses/${id}/supply-plans?sku=${encodeURIComponent(sku)}`,{signal}),
+  scenarioPreview: (scope:Scope,id:string,body:ScenarioInput,csrf:string) => write<ScenarioPreview>(`/workspaces/${scope}/analyses/${id}/scenario-preview`,body,csrf),
+  saveScenario: (scope:Scope,id:string,body:components['schemas']['ScenarioSave'],csrf:string) => write<Analysis>(`/workspaces/${scope}/analyses/${id}/scenarios`,body,csrf),
   worker: (scope:Scope,signal?:AbortSignal) => request<components['schemas']['WorkerView']>(`/workspaces/${scope}/worker`,{signal}),
   analysisCommand: (scope:Scope,id:string,action:'cancel'|'retry',key:string,csrf:string) => write<AnalysisCommandResult>(`/workspaces/${scope}/analyses/${id}/${action}`,{request_key:key},csrf),
   analyses: (scope: Scope, version: string, offset: number, signal?: AbortSignal) => request<components['schemas']['AnalysisPage']>(`/workspaces/${scope}/analyses?version_id=${encodeURIComponent(version)}&offset=${offset}`, { signal }),

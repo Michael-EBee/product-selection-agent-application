@@ -107,6 +107,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{scope}/analyses/{aid}/scenario-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_workspaces__scope__analyses__aid__scenario_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/analyses/{aid}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save */
+        post: operations["save_api_workspaces__scope__analyses__aid__scenarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{scope}/analyses/{aid}/supply-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plans */
+        get: operations["plans_api_workspaces__scope__analyses__aid__supply_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{scope}/analyses/{analysis_id}/candidates": {
         parameters: {
             query?: never;
@@ -503,6 +554,11 @@ export interface components {
             finished_at: number | null;
             /** Id */
             id: string;
+            /**
+             * Other Versions
+             * @default false
+             */
+            other_versions: boolean;
             /** Owner Name */
             owner_name: string;
             /** Published At */
@@ -511,6 +567,7 @@ export interface components {
             retry_of_id: string | null;
             /** Rule Version */
             rule_version: string;
+            scenario?: components["schemas"]["ScenarioView"] | null;
             /**
              * Scope
              * @enum {string}
@@ -813,6 +870,10 @@ export interface components {
              * @enum {string}
              */
             recommendation_type: "listed" | "new";
+            /** Scenario Assumptions */
+            scenario_assumptions?: {
+                [key: string]: unknown;
+            }[];
             /** Sku */
             sku: string;
             /** Supply Dates */
@@ -937,6 +998,74 @@ export interface components {
             /** Version Id */
             version_id: string;
         };
+        /** ScenarioInput */
+        ScenarioInput: {
+            /** Basis */
+            basis: string;
+            /**
+             * Nature
+             * @enum {string}
+             */
+            nature: "plan" | "simulated";
+            original: components["schemas"]["SupplyDates"];
+            proposed: components["schemas"]["SupplyDates"];
+            storage: components["schemas"]["StorageReview"];
+            /** Target Input Id */
+            target_input_id: string;
+        };
+        /** ScenarioPreview */
+        ScenarioPreview: {
+            after: components["schemas"]["ResultDetail"];
+            before: components["schemas"]["ResultDetail"];
+            scenario: components["schemas"]["ScenarioInput"];
+        };
+        /** ScenarioSave */
+        ScenarioSave: {
+            /** Basis */
+            basis: string;
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: true;
+            /**
+             * Nature
+             * @enum {string}
+             */
+            nature: "plan" | "simulated";
+            original: components["schemas"]["SupplyDates"];
+            proposed: components["schemas"]["SupplyDates"];
+            /** Request Key */
+            request_key: string;
+            storage: components["schemas"]["StorageReview"];
+            /** Target Input Id */
+            target_input_id: string;
+        };
+        /** ScenarioView */
+        ScenarioView: {
+            /** Actor Id */
+            actor_id: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Basis */
+            basis: string;
+            /** Created At */
+            created_at: number;
+            /**
+             * Nature
+             * @enum {string}
+             */
+            nature: "plan" | "simulated";
+            original: components["schemas"]["SupplyDates"];
+            /** Parent Analysis Id */
+            parent_analysis_id: string;
+            proposed: components["schemas"]["SupplyDates"];
+            /** Sku */
+            sku: string;
+            storage: components["schemas"]["StorageReview"];
+            /** Target Input Id */
+            target_input_id: string;
+        };
         /** ScopeChange */
         ScopeChange: {
             /**
@@ -980,6 +1109,48 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** StoragePlan */
+        StoragePlan: {
+            /** Aud Amount */
+            aud_amount: string | null;
+            /** Basis */
+            basis: string;
+            /**
+             * Nature
+             * @enum {string}
+             */
+            nature: "plan" | "simulated";
+            /** Original Ref */
+            original_ref: string;
+            /** Source Input Id */
+            source_input_id: string;
+            /** Tax Basis */
+            tax_basis: string;
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Valid To
+             * Format: date
+             */
+            valid_to: string;
+            /** Warehouse Scope */
+            warehouse_scope: string;
+        };
+        /** StorageReview */
+        StorageReview: {
+            /** Basis */
+            basis: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "keep" | "replace" | "unknown";
+            /** Plans */
+            plans: components["schemas"]["StoragePlan"][];
+        };
         /** SubmissionPage */
         SubmissionPage: {
             /** Submissions */
@@ -1013,6 +1184,7 @@ export interface components {
             recommendation_type: string;
             /** Rule Version */
             rule_version: string;
+            scenario?: components["schemas"]["ScenarioView"] | null;
             /**
              * Scope
              * @enum {string}
@@ -1050,6 +1222,22 @@ export interface components {
              * @enum {integer}
              */
             window: 7 | 30;
+        };
+        /** SupplyDates */
+        SupplyDates: {
+            /** Arrival */
+            arrival: string | null;
+            /** Available */
+            available: string | null;
+        };
+        /** SupplyPlanView */
+        SupplyPlanView: {
+            /** Input Id */
+            input_id: string;
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
         };
         /** UploadFile */
         UploadFile: {
@@ -1688,6 +1876,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    preview_api_workspaces__scope__analyses__aid__scenario_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    save_api_workspaces__scope__analyses__aid__scenarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorView"];
+                };
+            };
+        };
+    };
+    plans_api_workspaces__scope__analyses__aid__supply_plans_get: {
+        parameters: {
+            query: {
+                sku: string;
+            };
+            header?: never;
+            path: {
+                scope: "formal" | "test";
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyPlanView"][];
                 };
             };
             /** @description Unauthorized */

@@ -159,6 +159,8 @@ def create_app(settings: Settings | None = None, clock=time.time):
     register_analysis_routes(app, settings, database, authorize)
     from .decisions import register_decision_routes
     register_decision_routes(app, settings, database, authorize)
+    from .scenarios import register_scenario_routes
+    register_scenario_routes(app, settings, database, authorize)
 
     @app.get("/api/session", response_model=SessionView)
     def current(request: Request):

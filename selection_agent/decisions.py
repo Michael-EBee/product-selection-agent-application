@@ -18,6 +18,7 @@ from .calculation import simulated
 from .imports import Scope
 from .models import (AnalysisJob, AnalysisResult, CandidateSubmission, CommandReceipt,
                      DataVersion, EventReview, InputRecord, SourceReview, SubmissionEvent)
+from .scenario_types import ScenarioView
 
 
 def nonblank(value):
@@ -143,6 +144,7 @@ class SubmissionView(BaseModel):
     events: list[EventView]
     other_versions: bool
     newer_analyses: bool
+    scenario: ScenarioView | None = None
 
 
 class CommandResult(BaseModel):
@@ -250,6 +252,7 @@ def candidate_state(session, scope, analysis_id, sku, window):
 
 
 def submission_view(session, sub):
+    from .scenarios import scenario_view
     job, row, eligibility = candidate_state(session, sub.scope, sub.analysis_id, sub.sku, sub.window)
     events = []
     for event in session.scalars(select(SubmissionEvent).where(SubmissionEvent.submission_id == sub.id).order_by(SubmissionEvent.sequence)):
@@ -266,7 +269,7 @@ def submission_view(session, sub):
         'recommendation_type','submitter_id','created_at','status','previous_id','contains_simulated')},
         test_exercise=sub.scope == 'test', evaluation_date=job.context['evaluation_date'], timezone=job.context['timezone'],
         rule_version=job.rule_version, candidate=row.summary, eligibility=eligibility, events=events,
-        other_versions=other_versions, newer_analyses=newer_analyses)
+        other_versions=other_versions, newer_analyses=newer_analyses, scenario=scenario_view(session,job.id))
 
 
 def actor_values(user, scope):

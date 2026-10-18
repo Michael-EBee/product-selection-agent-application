@@ -265,7 +265,8 @@ def calculate(groups, context, static_issues, on_batch=None):
                            key=lambda x: tuple(-v for v in ranking_values[x['sku'], h]) + (x['sku'],))
             for index, row in enumerate(order, 1):
                 row['windows'][str(h)]['rank'] = index
-    business = [{k: v for k, v in row.items() if k != 'evidence'} for row in result]
+    # Original evidence and scenario reference IDs are provenance, not business inputs.
+    business = [{k: v for k, v in row.items() if k not in {'evidence','scenario_assumptions'}} for row in result]
     for row in business:
         # Location belongs to provenance, not the business fingerprint (XLSX and CSV differ).
         row['windows'] = {h: w | {'issues': [{k: v for k, v in p.items() if k != 'location'} for p in w['issues']]} for h, w in row['windows'].items()}

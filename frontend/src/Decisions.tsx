@@ -3,6 +3,7 @@ import { Alert, Button, Card, Descriptions, Input, Pagination, Select, Space, Ta
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type CommandResult, type DataVersion, type Identity, type ReviewInput, type ReviewView, type Submission } from './api';
 import type { Messages } from './i18n';
+import { ScenarioRecord } from './Scenarios';
 
 const label = (code:string,t:Messages) => t[code as keyof Messages] ?? code;
 const timeText = (time:number) => new Date(time*1000).toISOString();
@@ -138,6 +139,7 @@ function SubmissionDetails(props:Props & {submission:Submission}) {
       {key:'status',label:t.status,children:label(s.status,t)},
     ]}/>
     {(s.other_versions||s.newer_analyses)&&<Alert type="info" title={t.fixedOldBasis}/>}
+    {s.scenario&&<ScenarioRecord scenario={s.scenario} t={t}/>}
     <Table rowKey="window" size="small" pagination={false} dataSource={Object.values(s.candidate.windows)} columns={[
       {title:t.analysisWindow,render:(_,w)=>w.window===30?t.thirtyDays:t.sevenDays},
       {title:t.predictedSales,render:(_,w)=>w.sold?.display??t.unknownResult},{title:t.contributionProfit,render:(_,w)=>w.profit?.display??t.unknownResult},

@@ -222,6 +222,11 @@
             "title": "Id",
             "type": "string"
           },
+          "other_versions": {
+            "default": false,
+            "title": "Other Versions",
+            "type": "boolean"
+          },
           "owner_name": {
             "title": "Owner Name",
             "type": "string"
@@ -251,6 +256,16 @@
           "rule_version": {
             "title": "Rule Version",
             "type": "string"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "scope": {
             "enum": [
@@ -1277,6 +1292,14 @@
             "title": "Recommendation Type",
             "type": "string"
           },
+          "scenario_assumptions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Scenario Assumptions",
+            "type": "array"
+          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -1624,6 +1647,190 @@
         "title": "ReviewView",
         "type": "object"
       },
+      "ScenarioInput": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "nature": {
+            "enum": [
+              "plan",
+              "simulated"
+            ],
+            "title": "Nature",
+            "type": "string"
+          },
+          "original": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/StorageReview"
+          },
+          "target_input_id": {
+            "title": "Target Input Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_input_id",
+          "original",
+          "proposed",
+          "basis",
+          "nature",
+          "storage"
+        ],
+        "title": "ScenarioInput",
+        "type": "object"
+      },
+      "ScenarioPreview": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/ResultDetail"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ResultDetail"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioInput"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "scenario"
+        ],
+        "title": "ScenarioPreview",
+        "type": "object"
+      },
+      "ScenarioSave": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "confirm": {
+            "const": true,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "nature": {
+            "enum": [
+              "plan",
+              "simulated"
+            ],
+            "title": "Nature",
+            "type": "string"
+          },
+          "original": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "request_key": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Request Key",
+            "type": "string"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/StorageReview"
+          },
+          "target_input_id": {
+            "title": "Target Input Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_input_id",
+          "original",
+          "proposed",
+          "basis",
+          "nature",
+          "storage",
+          "request_key",
+          "confirm"
+        ],
+        "title": "ScenarioSave",
+        "type": "object"
+      },
+      "ScenarioView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "integer"
+          },
+          "nature": {
+            "enum": [
+              "plan",
+              "simulated"
+            ],
+            "title": "Nature",
+            "type": "string"
+          },
+          "original": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "parent_analysis_id": {
+            "title": "Parent Analysis Id",
+            "type": "string"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/SupplyDates"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/StorageReview"
+          },
+          "target_input_id": {
+            "title": "Target Input Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_input_id",
+          "original",
+          "proposed",
+          "basis",
+          "nature",
+          "storage",
+          "parent_analysis_id",
+          "sku",
+          "actor_id",
+          "actor_name",
+          "created_at"
+        ],
+        "title": "ScenarioView",
+        "type": "object"
+      },
       "ScopeChange": {
         "additionalProperties": false,
         "properties": {
@@ -1742,6 +1949,118 @@
         "title": "SourceState",
         "type": "object"
       },
+      "StoragePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "aud_amount": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aud Amount"
+          },
+          "basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "nature": {
+            "enum": [
+              "plan",
+              "simulated"
+            ],
+            "title": "Nature",
+            "type": "string"
+          },
+          "original_ref": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Original Ref",
+            "type": "string"
+          },
+          "source_input_id": {
+            "title": "Source Input Id",
+            "type": "string"
+          },
+          "tax_basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Tax Basis",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "format": "date",
+            "title": "Valid To",
+            "type": "string"
+          },
+          "warehouse_scope": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Warehouse Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_input_id",
+          "warehouse_scope",
+          "valid_from",
+          "valid_to",
+          "aud_amount",
+          "nature",
+          "original_ref",
+          "basis",
+          "tax_basis"
+        ],
+        "title": "StoragePlan",
+        "type": "object"
+      },
+      "StorageReview": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "keep",
+              "replace",
+              "unknown"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/StoragePlan"
+            },
+            "maxItems": 1000,
+            "title": "Plans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "basis",
+          "plans"
+        ],
+        "title": "StorageReview",
+        "type": "object"
+      },
       "SubmissionPage": {
         "properties": {
           "submissions": {
@@ -1824,6 +2143,16 @@
           "rule_version": {
             "title": "Rule Version",
             "type": "string"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "scope": {
             "enum": [
@@ -1937,6 +2266,60 @@
           "window"
         ],
         "title": "SubmitInput",
+        "type": "object"
+      },
+      "SupplyDates": {
+        "additionalProperties": false,
+        "properties": {
+          "arrival": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          }
+        },
+        "required": [
+          "arrival",
+          "available"
+        ],
+        "title": "SupplyDates",
+        "type": "object"
+      },
+      "SupplyPlanView": {
+        "properties": {
+          "input_id": {
+            "title": "Input Id",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": true,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "input_id",
+          "values"
+        ],
+        "title": "SupplyPlanView",
         "type": "object"
       },
       "UploadFile": {
@@ -3118,6 +3501,345 @@
           }
         },
         "summary": "Create"
+      }
+    },
+    "/api/workspaces/{scope}/analyses/{aid}/scenario-preview": {
+      "post": {
+        "operationId": "preview_api_workspaces__scope__analyses__aid__scenario_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aid",
+            "required": true,
+            "schema": {
+              "title": "Aid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Preview"
+      }
+    },
+    "/api/workspaces/{scope}/analyses/{aid}/scenarios": {
+      "post": {
+        "operationId": "save_api_workspaces__scope__analyses__aid__scenarios_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aid",
+            "required": true,
+            "schema": {
+              "title": "Aid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Save"
+      }
+    },
+    "/api/workspaces/{scope}/analyses/{aid}/supply-plans": {
+      "get": {
+        "operationId": "plans_api_workspaces__scope__analyses__aid__supply_plans_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "formal",
+                "test"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aid",
+            "required": true,
+            "schema": {
+              "title": "Aid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sku",
+            "required": true,
+            "schema": {
+              "title": "Sku",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SupplyPlanView"
+                  },
+                  "title": "Response Plans Api Workspaces  Scope  Analyses  Aid  Supply Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorView"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Plans"
       }
     },
     "/api/workspaces/{scope}/analyses/{analysis_id}/candidates": {

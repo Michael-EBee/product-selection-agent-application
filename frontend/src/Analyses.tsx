@@ -5,6 +5,7 @@ import { api, ApiError, type Analysis, type AnalysisInput, type DataVersion, typ
 import type { Messages } from './i18n';
 import { CandidateActions } from './Decisions';
 import { AnalysisLifecycle } from './AnalysisLifecycle';
+import { ScenarioRecord, ScenarioComparison, Scenarios } from './Scenarios';
 
 const active = (job: Analysis) => ['queued', 'running'].includes(job.status);
 const valueText = (v: { display: string } | null | undefined, t: Messages) => v?.display ?? t.unknownResult;
@@ -46,6 +47,7 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
     if (pendingKey.current?.signature !== signature) pendingKey.current = { signature, key: crypto.randomUUID() };
     mutation.mutate({ version_id: version.id, request_key: pendingKey.current.key, context });
   }
+  function savedScenario(job:Analysis) {setSelected(job.id);setOffset(0);void cache.invalidateQueries({queryKey:key});}
   return <Card className="feedback" title={t.existingAnalysis}>
     <Typography.Paragraph>{t.analysisBoundary}</Typography.Paragraph>
     {identity.permissions.includes('analyze') && <>
@@ -82,6 +84,7 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
       { title: t.analysisId, dataIndex: 'id', render: (id: string) => <Button type="link" onClick={() => setSelected(id)}>{id}</Button> },
       { title: t.evaluationDate, render: (_, job: Analysis) => String(job.context.evaluation_date) },
       { title: t.status, render: (_, job: Analysis) => statusText(job.status, t) },
+      { title: t.parentAnalysis, render: (_,job:Analysis)=>job.scenario?.parent_analysis_id??'—' },
     ]} />
     <Pagination current={offset / 20 + 1} pageSize={20} total={listing.data?.total ?? 0} showSizeChanger={false} onChange={p => setOffset((p-1)*20)} />
     {current.data && <>
@@ -97,12 +100,14 @@ export function Analyses({ version, identity, t, expired }: { version: DataVersi
         title={statusText(current.data.status, t)} description={current.data.failure_code ? label(current.data.failure_code, t) : `${current.data.completed_skus} / ${current.data.total_skus} SKU`} />
       <AnalysisLifecycle key={current.data.id} job={current.data} identity={identity} t={t} expired={expired}
         select={id=>setSelected(old=>old===current.data.id?id:old)}/>
-      {current.data.status === 'completed' && <Results key={current.data.id} job={current.data} identity={identity} t={t} expired={expired} />}
+      {current.data.other_versions&&<Alert type="info" title={t.fixedOldBasis}/>}
+      {current.data.scenario&&<ScenarioRecord scenario={current.data.scenario} t={t} select={setSelected}/>}
+      {current.data.status === 'completed' && <Results key={current.data.id} job={current.data} version={version} identity={identity} t={t} expired={expired} saved={savedScenario} />}
     </>}
   </Card>;
 }
 
-function Results({ job, identity, t, expired }: { job: Analysis; identity: Identity; t: Messages; expired: () => void }) {
+function Results({ job, version, identity, t, expired, saved }: { job: Analysis; version:DataVersion; identity: Identity; t: Messages; expired: () => void; saved:(job:Analysis)=>void }) {
   const [window, setWindow] = useState<7 | 30>(30);
   const [kind, setKind] = useState<'listed' | 'new'>('listed');
   const [offset, setOffset] = useState(0);
@@ -132,6 +137,8 @@ function Results({ job, identity, t, expired }: { job: Analysis; identity: Ident
     ]} />
     <Pagination current={offset / 20 + 1} pageSize={20} total={page.data?.total ?? 0} showSizeChanger={false} onChange={p => setOffset((p-1)*20)} />
     {detail.data && <><SkuDetail detail={detail.data} window={window} t={t} />
+      <ScenarioComparison job={job} detail={detail.data} identity={identity} t={t} expired={expired}/>
+      {identity.permissions.includes('analyze')&&<Scenarios key={`${job.id}/${detail.data.sku}`} job={job} version={version} detail={detail.data} identity={identity} t={t} expired={expired} saved={saved}/>}
       <CandidateActions key={`${job.id}/${detail.data.sku}/${window}`} analysis={job.id} sku={detail.data.sku} window={window} identity={identity} t={t} expired={expired}/></>}
   </>;
 }

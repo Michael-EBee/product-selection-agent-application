@@ -131,6 +131,25 @@ class AnalysisBatch(Base):
     finished_at: Mapped[int] = mapped_column()
 
 
+class AnalysisScenario(Base):
+    __tablename__ = 'analysis_scenarios'
+    __table_args__ = (
+        ForeignKeyConstraint(['analysis_id','version_id','scope'], ['analysis_jobs.id','analysis_jobs.version_id','analysis_jobs.scope']),
+        ForeignKeyConstraint(['parent_analysis_id','version_id','scope'], ['analysis_jobs.id','analysis_jobs.version_id','analysis_jobs.scope']),
+        ForeignKeyConstraint(['target_input_id','version_id','scope'], ['input_records.id','input_records.version_id','input_records.scope']),
+    )
+    analysis_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    parent_analysis_id: Mapped[str] = mapped_column(String(36))
+    version_id: Mapped[str] = mapped_column(String(36))
+    scope: Mapped[str] = mapped_column(String(16))
+    target_input_id: Mapped[str] = mapped_column(String(36))
+    sku: Mapped[str] = mapped_column(String)
+    payload: Mapped[dict] = mapped_column(JSON)
+    actor_id: Mapped[str] = mapped_column(ForeignKey('users.id'))
+    actor_name: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[int] = mapped_column()
+
+
 class WorkerHeartbeat(Base):
     __tablename__ = 'worker_heartbeat'
     __table_args__ = (CheckConstraint('id = 1'),)

@@ -9,12 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from .calculation import RULE_VERSION, calculate
+from .calculation import RULE_VERSION
 from .evaluation_inputs import INPUT_CONTEXT_VERSION
 from .db import Database
-from .import_contract import FIELDS
 from .imports import EvaluationContext, Scope, IssueView, DemandFactor
-from .models import AnalysisBatch, AnalysisJob, AnalysisResult, CommandReceipt, DataVersion, InputRecord, User, ValidationReport
+from .models import AnalysisBatch, AnalysisJob, AnalysisResult, AnalysisScenario, CommandReceipt, DataVersion, InputRecord, User, ValidationReport
+from .scenario_types import ScenarioView
 from .worker_status import WorkerView, worker_view
 
 
@@ -112,6 +112,7 @@ class ResultDetail(ResultSummary):
     demand_basis: DemandBasis | None = None
     history_reference: HistoryReference | None = None
     inventory_summary: list[dict] = Field(default_factory=list)
+    scenario_assumptions: list[dict] = Field(default_factory=list)
 
 
 class BatchView(BaseModel):
@@ -154,6 +155,8 @@ class AnalysisView(BaseModel):
     batches: list[BatchView]
     owner_name: str
     timing: AnalysisTiming
+    scenario: ScenarioView | None = None
+    other_versions: bool = False
 
 
 class AnalysisPage(BaseModel):
@@ -175,6 +178,7 @@ class ResultsPage(BaseModel):
 
 
 def job_view(session, job):
+    from .scenarios import scenario_view
     batches=session.scalars(select(AnalysisBatch).where(AnalysisBatch.analysis_id==job.id).order_by(AnalysisBatch.number)).all()
     version=session.get(DataVersion,job.version_id)
     now=int(time.time())
@@ -189,7 +193,9 @@ def job_view(session, job):
         total_skus=len(job.context['skus']), completed_skus=session.scalar(select(func.count()).select_from(
             AnalysisResult).where(AnalysisResult.analysis_id == job.id)),
         total_batches=(len(job.context['skus'])+99)//100 if job.batch_size else None,completed_batches=len(batches),
-        batches=[BatchView.model_validate(b) for b in batches],owner_name=session.get(User,job.owner_id).username,timing=timing)
+        batches=[BatchView.model_validate(b) for b in batches],owner_name=session.get(User,job.owner_id).username,timing=timing,
+        scenario=scenario_view(session,job.id),other_versions=session.scalar(select(func.count()).select_from(DataVersion).where(
+            DataVersion.scope==job.scope,DataVersion.id!=job.version_id,DataVersion.created_at>=version.created_at))>0)
 
 
 def register_analysis_routes(app, settings, database, authorize):
@@ -236,6 +242,9 @@ def register_analysis_routes(app, settings, database, authorize):
                         request_key=body.request_key,status='queued',rule_version=job.rule_version,context=job.context,
                         created_at=int(time.time()),retry_of_id=job.id,batch_size=100)
                     session.add(job)
+                    session.flush()
+                    from .scenarios import copy_scenario
+                    copy_scenario(session,job.retry_of_id,job.id)
                     executed,reason=True,'analysis_retried'
             session.flush()
             session.add(CommandReceipt(actor_id=user.id,scope=scope,request_key=body.request_key,operation=operation,
@@ -263,7 +272,7 @@ def register_analysis_routes(app, settings, database, authorize):
             existing = session.scalar(select(AnalysisJob).where(AnalysisJob.owner_id == user.id,
                 AnalysisJob.scope == scope, AnalysisJob.request_key == body.request_key))
             if existing:
-                if existing.retry_of_id or existing.version_id != body.version_id or existing.context != context:
+                if existing.retry_of_id or session.get(AnalysisScenario,existing.id) or existing.version_id != body.version_id or existing.context != context:
                     raise HTTPException(409, 'idempotency_conflict')
                 return job_view(session, existing)
             version = session.get(DataVersion, body.version_id)
@@ -340,13 +349,15 @@ def run_analysis_once(settings):
             if rule != RULE_VERSION:
                 raise ValueError('Unavailable fixed rule')
             with Session(database.engine) as session:
+                from .scenarios import effective_inputs, calculate_scenario, scenario_static
                 contract_version = session.get(DataVersion, version_id).contract_version
-                groups = {g: [] for g in FIELDS}
-                for row in session.scalars(select(InputRecord).where(InputRecord.version_id == version_id, InputRecord.scope == scope).order_by(InputRecord.ordinal)):
-                    groups[row.group].append({'values': row.values, 'location': row.location})
+                job = session.scalar(select(AnalysisJob).where(AnalysisJob.id==job_id))
+                groups, _, assumptions = effective_inputs(session,job)
                 report = session.scalar(select(ValidationReport).where(ValidationReport.version_id == version_id,
                     ValidationReport.scope == scope, ValidationReport.kind == 'static'))
                 static = report.issues
+                if assumptions:
+                    static = scenario_static(session,job,groups)
             batch_number=0
             def save_batch(rows):
                 nonlocal batch_number
@@ -358,7 +369,7 @@ def run_analysis_once(settings):
                         session.add(AnalysisResult(analysis_id=job_id,scope=scope,sku=row['sku'],rank_7=None,rank_30=None,detail=row,
                             summary={k:row[k] for k in ('sku','title','recommendation_type','listing_status','windows')}))
                     session.add(AnalysisBatch(analysis_id=job_id,number=batch_number,scope=scope,sku_count=len(rows),finished_at=int(time.time())))
-            result, fingerprint, problems = calculate(groups, context, static,on_batch=save_batch)
+            result, fingerprint, problems = calculate_scenario(groups, context, static, assumptions, on_batch=save_batch)
             if {v['sku'] for v in result} != set(context['skus']) or len(result) != len(context['skus']):
                 raise ValueError('Incomplete analysis coverage')
             with database.write() as session:
