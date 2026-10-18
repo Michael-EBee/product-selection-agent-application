@@ -4,8 +4,8 @@ Status: approved
 
 - 日期：2026-10-17。
 - 产品基线：[PRD v1.0](spec.md)，固定提交 `384869b499046238c92828d65813f3d9dfbbe534`；第 14、18.6 节及 Comments 授权本阶段制定技术方案和实施计划。
-- 当前事实：仓库只有已跟踪的产品与项目文档，无应用代码、依赖锁或运行证据。
-- 已确定的技术方向：用户比较后选择 **FastAPI + React / TypeScript 独立前端**，随后确认使用 Vite、Ant Design、React Router、TanStack Query 的组合，以一周内尽快形成可演示闭环及工程化成果为目标；比较与决策见 [ADR-0001](../../docs/adr/0001-application-stack.md)。其余细节仍为待评审设计，不代表已实现或已验收。
+- 设计起点：批准前仓库仅有产品与项目文档；2026-10-18 已获准开展任务 01，当前实现进度与验证证据按实施计划及任务卡记录。
+- 已确定的技术方向：用户比较后选择 **FastAPI + React / TypeScript 独立前端**，随后确认使用 Vite、Ant Design、React Router、TanStack Query 的组合，以一周内尽快形成可演示闭环及工程化成果为目标；比较与决策见 [ADR-0001](../../docs/adr/0001-application-stack.md)。整体设计已按提交 096d881 获准，批准不代表所有功能已实现或验收。
 - 相关交付：[实施计划](plan.md)、[方案复核记录](design-review.md)。本文件引用 PRD，不复制或替代已批准产品规则。
 
 ## 1. 问题、方案与用户结果

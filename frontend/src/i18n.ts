@@ -1,0 +1,46 @@
+export const zh = {
+  brand: '库存选品工作台', workspace: '工作台', login: '登录', logout: '退出登录',
+  username: '用户名', password: '密码', intro: '使用预置团队账号登录',
+  provisioned: '账号由项目维护者预置；此处不提供注册或角色修改。',
+  scope: '用途', formal: '正式业务', test: '测试用途', role: '业务角色',
+  selector: '选品人员', supervisor: '主管', identity: '当前身份',
+  ownerActive: '测试所有者权限已启用', ordinary: '普通角色权限生效',
+  testNotice: '测试记录与正式业务隔离。所有者测试允许自提自审，记录同一实际操作人。',
+  formalNotice: '正式业务按普通角色和来源核验规则执行。',
+  availability: '当前可使用登录和用途切换；导入、分析与审批尚未开放。',
+  permissions: '角色权限说明', action: '操作', access: '角色授权', allowed: '允许', denied: '未授权',
+  view: '查看团队数据与历史', ask: '依据追问', import: '上传与补正', analyze: '发起分析',
+  scenario: '保存延期情景', submit: '提交候选', withdraw_own: '撤回本人待审候选',
+  verify_source: '来源核验', decide: '采纳或驳回', self_review: '测试自提自审',
+  invalid_credentials: '用户名或密码不正确', scope_forbidden: '没有此用途的访问权限',
+  invalid_request: '请求内容不正确', invalid_origin: '访问地址与服务配置不一致',
+  csrf_failed: '操作校验失效，请刷新后重试', scope_mismatch: '当前会话用途与页面不一致，请选择用途后重试',
+  session_required: '会话已失效，请重新登录', unavailable: '服务暂不可用，请稍后重试',
+  storage_busy: '存储正在处理其他操作，请稍后重试', storage_unavailable: '存储暂不可用，请联系维护者',
+  back: '回到当前用途', language: '界面语言',
+};
+
+export const en: Record<keyof typeof zh, string> = {
+  brand: 'Inventory Selection', workspace: 'Workspace', login: 'Sign in', logout: 'Sign out',
+  username: 'Username', password: 'Password', intro: 'Sign in with a provisioned team account',
+  provisioned: 'Accounts are provisioned by the maintainer. Registration and role editing are unavailable here.',
+  scope: 'Usage scope', formal: 'Formal business', test: 'Test use', role: 'Business role',
+  selector: 'Selection staff', supervisor: 'Supervisor', identity: 'Current identity',
+  ownerActive: 'Test owner privileges are active', ordinary: 'Ordinary role permissions apply',
+  testNotice: 'Test records are isolated from formal business. Owner tests allow self-review and retain the actual actor.',
+  formalNotice: 'Ordinary role and source verification rules apply to formal business.',
+  availability: 'Sign-in and scope switching are available. Import, analysis and decisions are not available yet.',
+  permissions: 'Role permission reference', action: 'Action', access: 'Role authorization', allowed: 'Allowed', denied: 'Not granted',
+  view: 'View team data and history', ask: 'Ask about evidence', import: 'Upload and correct data', analyze: 'Start analysis',
+  scenario: 'Save a delay scenario', submit: 'Submit a candidate', withdraw_own: 'Withdraw own pending candidate',
+  verify_source: 'Verify sources', decide: 'Accept or reject', self_review: 'Test self-review',
+  invalid_credentials: 'Incorrect username or password', scope_forbidden: 'Access to this scope is not granted',
+  invalid_request: 'Invalid request', invalid_origin: 'The access URL does not match the service configuration',
+  csrf_failed: 'Operation verification expired. Refresh and try again.', scope_mismatch: 'The page and session scopes differ. Select a scope and retry.',
+  session_required: 'Session expired. Please sign in again.', unavailable: 'Service unavailable. Please retry later.',
+  storage_busy: 'Storage is busy. Please retry shortly.', storage_unavailable: 'Storage unavailable. Please contact the maintainer.',
+  back: 'Return to current scope', language: 'Interface language',
+};
+
+export type Messages = typeof zh;
+export type Locale = 'zh' | 'en';

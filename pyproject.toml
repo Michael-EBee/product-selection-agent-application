@@ -1,4 +1,4 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q --disable-socket --allow-unix-socket"
+addopts = "-q --allow-hosts=127.0.0.1,::1 --allow-unix-socket"

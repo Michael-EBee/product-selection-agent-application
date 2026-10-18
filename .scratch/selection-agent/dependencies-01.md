@@ -13,7 +13,7 @@ Status: reviewed
 | 后端 | FastAPI 0.143.3、Uvicorn 0.54.0、SQLAlchemy 2.1.5、Alembic 1.20.0、argon2-cffi 25.1.0 | [PyPI](https://pypi.org/) 对应项目指向官方仓库；MIT，Uvicorn 为 BSD-3-Clause |
 | Python 验证／锁定 | HTTPX 0.28.1、pytest 9.1.1、pytest-socket 0.8.1、pip-tools 7.6.2 | PyPI 对应官方项目；MIT／BSD 系列 |
 | 界面 | React／React DOM 19.3.1、Ant Design 6.6.6、React Router DOM 7.18.4、TanStack Query 5.104.4 | [npm registry](https://registry.npmjs.org/) 元数据指向各官方仓库；MIT |
-| 前端工具 | Vite 8.3.4、React 插件 6.1.2、TypeScript 7.0.2、React 类型 19.3.0、openapi-typescript 7.13.0、Playwright 1.64.1 | npm 官方项目；MIT／Apache-2.0 |
+| 前端工具 | Vite 8.3.4、React 插件 6.1.2、TypeScript 5.9.3、React 类型 19.3.0、openapi-typescript 7.13.0、Playwright 1.64.1 | npm 官方项目；MIT／Apache-2.0 |
 
 直接 npm 包没有 preinstall／install／postinstall；传递依赖仍需锁定并检查。先以 package-lock-only／ignore-scripts 解析，检查脚本、许可及 audit，再安装已解析锁；不运行任意脚手架。Python 优先使用官方二进制 wheel 并用哈希锁安装，避免本机编译不明源代码。
 
@@ -27,3 +27,7 @@ Status: reviewed
 ## Comments
 
 2026-10-18：审查先于依赖安装；用户已明确允许任务 01 的项目内隔离安装，审查无新增范围外操作时继续，不重复索取同一授权。
+
+2026-10-18：首次只解析锁文件发现 openapi-typescript 的 TypeScript ^5.x peer 约束，与最新 7.0.2 冲突；未实际安装前端包。再只读核对官方 registry 的 5.9.3（Apache-2.0、Node >=14.17、无直接依赖）后固定该版本，不使用 --force 或 legacy-peer-deps 绕过约束。Windows ASGI 测试运行器需回环自管道，测试只放行 127.0.0.1／::1，外部连接保持阻止。
+
+2026-10-18：锁文件解析含 155 个 npm 条目，实际本机安装／审计 130 个条目；resolved 全部为 registry.npmjs.org，唯一安装脚本标记属于 macOS 可选 fsevents，全部按 ignore-scripts 安装。npm audit 当时报告 0 个已知漏洞，不作为长期保证。Python 锁包含 pip／setuptools 在内的传递版本及哈希，pip check 通过。Playwright 浏览器从 cdn.playwright.dev 安装到项目 runtime/ms-playwright，不安装全局浏览器。

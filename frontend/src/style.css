@@ -1,0 +1,16 @@
+body { margin: 0; background: #f3f6fa; color: #172c47; font-family: system-ui, 'Microsoft YaHei', sans-serif; }
+.topbar { min-height: 72px; padding: 16px max(24px, calc((100vw - 1080px) / 2)); background: #fff; border-bottom: 1px solid #e1e7ef; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { font-size: 19px; font-weight: 650; color: #173d6a; }
+main { max-width: 1080px; margin: 36px auto 64px; padding: 0 24px; }
+.login-card { max-width: 430px; margin: 72px auto; }
+.page-title { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 24px; }
+.page-title h1 { margin: 6px 0 0; font-size: 30px; }
+.scope-control { display: flex; align-items: center; gap: 12px; }
+.scope-control select { border: 1px solid #cbd6e3; border-radius: 6px; padding: 8px 12px; background: #fff; font: inherit; color: inherit; }
+.feedback { margin-bottom: 20px; }
+@media (max-width: 600px) {
+  .topbar, .page-title { flex-wrap: wrap; }
+  .topbar { padding: 16px; }
+  main { padding: 0 16px; margin-top: 24px; }
+  .login-card { margin-top: 32px; }
+}
