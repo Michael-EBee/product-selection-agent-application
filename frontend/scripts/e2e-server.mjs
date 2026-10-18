@@ -15,5 +15,6 @@ setup(['seed-demo']);
 setup(['configure-user', 'demo_owner', '--role', 'selector', '--scopes', 'formal', 'test', '--test-owner']);
 const server = spawn(python, ['-m', 'uvicorn', 'selection_agent.app:app', '--host', '127.0.0.1', '--port', '8011'],
   { cwd: root, env, stdio: 'inherit' });
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill());
-server.on('exit', code => process.exit(code ?? 0));
+const worker = spawn(python, ['-m', 'selection_agent.cli', 'worker'], { cwd: root, env, stdio: 'inherit' });
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { server.kill(); worker.kill(); });
+server.on('exit', code => { worker.kill(); process.exit(code ?? 0); });

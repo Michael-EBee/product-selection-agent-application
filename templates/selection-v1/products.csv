@@ -1,0 +1,2 @@
+record_id,source_id,nature,field_natures,original_ref,conversion_basis,missing_reason,sku,title,title_basis,target_market,listing_status,source_product_id,mapping_basis
+P-0001,SIM-SOURCE,simulated,,SIMULATED/P-0001,SIMULATED fixed text mapping v1,,0001,SIMULATED 商品 0001,,Amazon_AU,listed,SIM-0001,SIMULATED variant identity

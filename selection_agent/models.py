@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, ForeignKeyConstraint, String
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, ForeignKeyConstraint, String, JSON, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -33,3 +33,60 @@ class LoginSession(Base):
     user_id: Mapped[str] = mapped_column(String(36), index=True)
     scope: Mapped[str] = mapped_column(String(16))
     expires_at: Mapped[int] = mapped_column()
+
+
+class DataVersion(Base):
+    __tablename__ = "data_versions"
+    __table_args__ = (CheckConstraint("scope IN ('formal', 'test')"),
+                      UniqueConstraint("id", "scope"),
+                      CheckConstraint("status IN ('receiving','queued','validating','ready','invalid','interrupted','failed')"))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    scope: Mapped[str] = mapped_column(String(16), index=True)
+    uploader_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(16))
+    contract_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[int] = mapped_column()
+    received_at: Mapped[int | None] = mapped_column()
+    started_at: Mapped[int | None] = mapped_column()
+    finished_at: Mapped[int | None] = mapped_column()
+    failure_code: Mapped[str | None] = mapped_column(String(40))
+
+
+class Attachment(Base):
+    __tablename__ = "attachments"
+    __table_args__ = (ForeignKeyConstraint(["version_id", "scope"], ["data_versions.id", "data_versions.scope"]),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    version_id: Mapped[str] = mapped_column(String(36), index=True)
+    scope: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(16))
+    expected_size: Mapped[int] = mapped_column()
+    received_size: Mapped[int] = mapped_column(default=0)
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    complete: Mapped[bool] = mapped_column(Boolean, default=False)
+    receiving: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class InputRecord(Base):
+    __tablename__ = "input_records"
+    __table_args__ = (ForeignKeyConstraint(["version_id", "scope"], ["data_versions.id", "data_versions.scope"]),
+                      UniqueConstraint("version_id", "group", "ordinal"))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    version_id: Mapped[str] = mapped_column(String(36), index=True)
+    scope: Mapped[str] = mapped_column(String(16))
+    group: Mapped[str] = mapped_column(String(16))
+    ordinal: Mapped[int] = mapped_column()
+    values: Mapped[dict] = mapped_column(JSON)
+    location: Mapped[dict] = mapped_column(JSON)
+
+
+class ValidationReport(Base):
+    __tablename__ = "validation_reports"
+    __table_args__ = (ForeignKeyConstraint(["version_id", "scope"], ["data_versions.id", "data_versions.scope"]),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    version_id: Mapped[str] = mapped_column(String(36), index=True)
+    scope: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[int] = mapped_column()
+    context: Mapped[dict] = mapped_column(JSON)
+    issues: Mapped[list] = mapped_column(JSON)

@@ -9,6 +9,7 @@ import { api, ApiError, type Identity, type LoginInput, type Scope } from './api
 import { en, zh, type Locale, type Messages } from './i18n';
 import 'antd/dist/reset.css';
 import './style.css';
+import { Imports } from './Imports';
 
 const queryClient = new QueryClient({ defaultOptions: {
   queries: { retry: false, refetchOnWindowFocus: false }, mutations: { retry: false },
@@ -111,6 +112,7 @@ function Workspace({ identity, t, changeScope, busy, error, expired }: {
           { key: 'scope', label: t.scope, children: <Tag color={identity.scope === 'test' ? 'orange' : 'blue'}>{t[identity.scope]}</Tag> },
         ]} />
       </Card>
+      <Imports key={`${identity.username}/${identity.scope}`} identity={identity} t={t} expired={expired} />
       <Card title={t.permissions}>
         <Alert className="feedback" type="info" title={t.availability} />
         <Table pagination={false} size="small" rowKey="action" dataSource={actions.map(action => ({ action,

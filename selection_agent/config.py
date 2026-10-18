@@ -9,6 +9,7 @@ class Settings:
     data_dir: Path = Path("runtime")
     public_origin: str = "http://127.0.0.1:8000"
     session_seconds: int = 8 * 60 * 60
+    import_reserve_bytes: int = 50_000_000
 
     def __post_init__(self):
         parsed = urlsplit(self.public_origin)

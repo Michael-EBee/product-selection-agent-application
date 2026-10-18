@@ -3,6 +3,7 @@ import hmac
 import secrets
 import sqlite3
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -79,7 +80,16 @@ def csrf_token(value: str) -> str:
 def create_app(settings: Settings | None = None, clock=time.time):
     settings = settings or Settings.from_env()
     database = Database(settings)
-    app = FastAPI(title="Selection Agent", version="0.1.0", docs_url=None, redoc_url=None,
+
+    @asynccontextmanager
+    async def lifespan(_):
+        from .imports import recover_receivers
+        from starlette.concurrency import run_in_threadpool
+        await run_in_threadpool(recover_receivers, settings, database)
+        yield
+        database.engine.dispose()
+
+    app = FastAPI(title="Selection Agent", version="0.1.0", docs_url=None, redoc_url=None, lifespan=lifespan,
                   responses={status: {"model": ErrorView} for status in (401, 403, 404, 409, 422, 503)})
     app.state.database = database
 
@@ -128,6 +138,23 @@ def create_app(settings: Settings | None = None, clock=time.time):
             effective_test_owner=user.is_test_owner and login_session.scope == "test",
             permissions=permissions(user, login_session.scope), csrf_token=csrf_token(raw_token),
         )
+
+    def authorize(request, session, scope, action=None):
+        user, login_session, raw_token = authenticated(request, session)
+        if not session.get(ScopeGrant, (user.id, scope)):
+            raise HTTPException(403, 'scope_forbidden')
+        if scope != login_session.scope:
+            raise HTTPException(409, 'scope_mismatch')
+        if action:
+            require_origin(request)
+            if not hmac.compare_digest(request.headers.get('x-csrf-token', ''), csrf_token(raw_token)):
+                raise HTTPException(403, 'csrf_failed')
+            if action not in permissions(user, scope):
+                raise HTTPException(403, 'action_forbidden')
+        return user
+
+    from .imports import register_import_routes
+    register_import_routes(app, settings, database, authorize)
 
     @app.get("/api/session", response_model=SessionView)
     def current(request: Request):

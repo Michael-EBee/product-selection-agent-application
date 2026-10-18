@@ -19,6 +19,12 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("migrate")
     commands.add_parser("seed-demo")
+    worker = commands.add_parser('worker')
+    worker.add_argument('--once', action='store_true')
+    samples = commands.add_parser('write-samples')
+    samples.add_argument('directory', type=Path)
+    samples.add_argument('--skus', type=int, default=1)
+    samples.add_argument('--days', type=int, default=30)
     export = commands.add_parser("export-openapi")
     export.add_argument("--check", action="store_true")
     for name in ("create-user", "configure-user"):
@@ -31,6 +37,18 @@ def main():
             sub.add_argument("--disabled", action="store_true")
     args = parser.parse_args()
     settings = Settings.from_env()
+    if args.command == 'write-samples':
+        from .samples import write_samples
+        if args.directory.exists() and any(args.directory.iterdir()):
+            parser.exit(2, 'Sample destination must be empty; existing files are preserved\n')
+        if not 1 <= args.skus <= 101 or not 30 <= args.days <= 90:
+            parser.exit(2, 'Sample limits: 1..101 SKU, 30..90 days\n')
+        write_samples(args.directory, args.skus, args.days)
+        return
+    if args.command == 'worker':
+        from .worker import serve
+        serve(settings, once=args.once)
+        return
     if args.command == "export-openapi":
         from .app import create_app
         content = json.dumps(create_app(settings).openapi(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"

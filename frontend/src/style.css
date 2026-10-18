@@ -14,3 +14,6 @@ main { max-width: 1080px; margin: 36px auto 64px; padding: 0 24px; }
   main { padding: 0 16px; margin-top: 24px; }
   .login-card { margin-top: 32px; }
 }
+.file-picker { display: block; margin: 12px 0; }
+.file-picker input { display: block; max-width: 100%; margin-top: 4px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
