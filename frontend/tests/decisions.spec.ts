@@ -8,7 +8,6 @@ async function signIn(page:Page, username:string) {
 }
 
 test('ordinary source review, submission, decision and later conflict retain both histories',async({browser})=>{
-  test.setTimeout(60_000);
   const selectorContext=await browser.newContext();
   const reviewerContext=await browser.newContext();
   for(const context of [selectorContext,reviewerContext])
@@ -63,7 +62,7 @@ test('ordinary source review, submission, decision and later conflict retain bot
   await reviewer.getByRole('combobox',{name:'New review status',exact:true}).click();
   await reviewer.getByText('Conflict found',{exact:true}).click();
   await reviewer.getByLabel('Review conclusion',{exact:true}).fill('SIMULATED later conflict found');
-  await reviewer.getByRole('button',{name:'Append review record',exact:true}).click();
+  await reviewer.getByRole('button',{name:/Append review record$/}).click();
   await expect(reviewer.getByText('Current review: SIM-SOURCE · Conflict found',{exact:true})).toBeVisible();
   await expect(reviewer.getByText('Accepted',{exact:true}).first()).toBeVisible();
   await reviewer.getByRole('row').filter({has:reviewer.getByRole('cell',{name:'Accepted',exact:true})}).getByRole('button',{name:'Expand row',exact:true}).click();
