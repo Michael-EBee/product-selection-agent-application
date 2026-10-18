@@ -4,6 +4,8 @@
 
 技术方向：FastAPI + SQLite + React / TypeScript + Vite + Ant Design。任务与验收见 [.scratch/selection-agent/plan.md](.scratch/selection-agent/plan.md)。
 
+任务 01 的固定候选、全新安装结果、截图及未验证项见[本地验证记录](.scratch/selection-agent/acceptance-01.md)。
+
 ## Windows 本地启动
 
 已验证环境为 Python 3.12.2、Node 24.19.0、npm 11.17.0。安装使用项目虚拟环境与 node_modules，不需要全局 npm 包。Python 哈希锁在 Windows / CPython 3.12 生成；Ubuntu 及生产解释器补丁、性能与部署仍未验证。
