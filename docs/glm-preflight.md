@@ -2,15 +2,38 @@
 
 本页对应任务 10 的**本地准备部分**。2026-10-18 用户明确选择“尚未配置，先完成本地适配和调用前检查”。本轮没有实际模型请求、实际凭据读取、账号控制台操作或真实业务摘要外发；真实可达性、权益、延迟及解释质量全部未验证。
 
+2026-10-21 按用户提供的模型接入规范更新本页和本地适配。用户所引资料核实日期为 2026-10-20，本次公开资料复核日期为 2026-10-21；项目账号权限与限额仍未实测。本次只涉及模型接入，不改变其他项目需求或实际服务调用授权。
+
+## 用途和服务边界
+
+本项目模型调用严格限定为**非商业个人研究、学习和开发测试**，并遵守平台现行用户协议及其他使用限制。该项目自限用途不表示已经取得无条件的实际业务决策或商业服务许可，也不把公开文档当成项目账号授权证据。
+
+统一使用智谱 BigModel 国内开放平台的 `glm-4.7-flash` 免费推理 API，Key 类型为**模型标准 API**，不使用个人或团队 Coding Plan Key。真实密钥仅由服务器环境变量 `ZAI_API_KEY` 注入，不硬编码、提交或打印；不再读取旧的 `SELECTION_AI_API_KEY`，也不做凭据回退。
+
+SDK Base URL 为 `https://open.bigmodel.cn/api/paas/v4/`；当前实现继续用已锁定的 HTTP 客户端访问下述固定 POST 接口，不新增 SDK 依赖。不得自动切换收费的 `glm-4.7-flashx` 或其他模型。搜索、Embedding、文档解析等附加服务不属于免费推理承诺；免费、权限、频率和额度以账号及现行平台规则为准。
+
 ## 当前通路
 
 - 默认 `SELECTION_AI_MODE=disabled`；本地演示仍用 `stub`。`glm` 固定为中国智谱标准 API 的 `glm-4.7-flash`，不接受自定义模型或端点，不回退到其他模型。
-- 真实发送还需要 **AI worker 进程**同时设置 `SELECTION_AI_ALLOW_SEND=synthetic-only` 和非空 `SELECTION_AI_API_KEY`。缺一即 `AI_NOT_CONFIGURED`，不记录已尝试发送的正文；Web 进程不需要密钥。本轮没有开启这个开关。
+- 真实发送还需要 **AI worker 进程**同时设置 `SELECTION_AI_ALLOW_SEND=synthetic-only` 和非空 `ZAI_API_KEY`。缺一即 `AI_NOT_CONFIGURED`，不记录已尝试发送的正文；Web 进程不需要密钥。本轮没有开启这个开关。
 - `glm` 仅接受测试用途，且同一输入版本的所有来源声明、每行性质和字段性质覆盖都必须为 `simulated`。正式用途、实际记录及混合性质版本均被拒绝。性质标记是输入声明，不能自动证明内容无隐私；未来真实数据发送仍须另定范围。
 - 入队时固定提供者和模型。worker 模式改变后，旧队列不会被重新路由到另一提供者；请检查失败状态，再明确手动重试。
-- 每次只有一个已开始请求，无自动重发。连接、读取及完整执行均在至多 60 秒总期限内，排队另计；响应上限 256 KiB。非流式、关闭思考、JSON 对象输出、最多 2048 输出 token，无工具、搜索或业务写入。
+- 每次只有一个已开始请求，无自动重发。HTTP 客户端初始超时为 **120 秒**，项目现行 PRD 的完整执行期限仍为**最多 60 秒**，排队另计，外层期限可先取消请求。这两个配置层次分开，未把本次客户端建议扩展为 PRD 等待目标变更。响应上限 256 KiB。
+- 当前初始请求为 `stream:false`、`max_tokens:4096`、`temperature:0.2`、`thinking:{"type":"disabled"}`，不同时设置 `top_p`。当前解释需要 JSON，故添加 `response_format:{"type":"json_object"}` 并继续程序端结构／事实校验；无工具、搜索或业务写入。4096、0.2 和 120 秒是项目初始配置，不是模型固定限制。
 - 发送审计保存准确 HTTP JSON 正文（模型、完整 system/user messages 和参数），不含鉴权头。没有发送时保存计划摘要；已尝试不证明供应商接收。旧替身审计保持原格式和内容。
 - 结构化数值和引用继续按固定事实严格核对。原始响应、供应商错误消息、鉴权头和密钥不入日志／记录；错误只保存本地分类。自由文本解释质量仍须实测，不能由 JSON 解析通过推定。
+
+## 返回协议与条件能力
+
+普通回答读取 `choices[0].message.content`；当前通路要求其中为可验证的 JSON。`finish_reason=stop` 才按正常完成处理，`length` 为截断，不作完整回答；`tool_calls` 代表需要工具执行，但本项目未启用工具，当前会拒绝这类响应，不自行执行操作。
+
+用量从 `usage` 读取；适配器仅在当前实例保留 `prompt_tokens`、`completion_tokens`、`total_tokens` 三项非负整数，缺失或无效时为未知，下一次尝试前清空，不推定零费用。该诊断暂不写入业务回答、历史表或页面，不保存供应商其他诊断字段。
+
+模型支持文本输入／输出，文档列上下文 200K Tokens、最大输出 128K Tokens。历史、系统消息、未来可能的工具信息及生成内容都占预算，不能将两项上限相加。本项目另有 24,000 UTF-8 字节的白名单请求预算，字节预算不等同于 token 限额。
+
+以下是未来另行启用能力时的接入约定，本轮不新增这些功能：需要思考时显式设 `thinking:{"type":"enabled"}`；流式读取 `delta.content`，思考内容读取 `delta.reasoning_content`。若使用 `clear_thinking:false`，按官方要求完整回传历史思考内容。Function Calling 通过 `tools` 定义函数，当前文档的 `tool_choice` 仅支持 `"auto"`；程序须解析、校验和执行工具，再以 `role:"tool"`、对应 `tool_call_id` 及结果回传。
+
+首次连通性验证及当前队列的自动重试均保持关闭。将来若启用有上限的退避重试，仅适用于限流、平台过载及暂时性服务错误；鉴权、参数、上下文超限和欠费先排查，不自动反复请求，也不切换收费模型。当前手动重试保留原失败，并创建新关联记录。
 
 ## 无网络预检
 
@@ -20,19 +43,19 @@
 
 此命令不访问数据库或网络，不读取／打印密钥值，只检查凭据变量**是否存在**，不检查其是否非空或有效。输出恒有 `will_send:false`、`actual_requests_made:0`、`supplier_access_verified:false`，不是服务连通测试。默认配置不会调用模型；不要为了预检先开启发送。
 
-## 官方公开资料核对（2026-10-18）
+## 官方公开资料核对（2026-10-21）
 
 | 项目 | 当前公开资料及本地选择 | 仍需确认 |
 | --- | --- | --- |
-| 模型／端点 | `glm-4.7-flash`；`POST https://open.bigmodel.cn/api/paas/v4/chat/completions`，Bearer 认证 | 该账号是否可访问、目标网络可达性 |
-| 请求参数 | 显式 `stream:false`、`thinking:{"type":"disabled"}`、`response_format:{"type":"json_object"}`；提示词明确 JSON 字段，应用再验证 | 该组合的实际响应及 JSON 稳定性 |
-| 输出预算 | 模型页列最大输出 128K，接口上限 131072；本项目主动限制为 2048，截断按无效响应处理 | 不把示例参数当默认值，实际 token／质量另记录 |
+| 模型／端点 | `glm-4.7-flash`；`POST https://open.bigmodel.cn/api/paas/v4/chat/completions`，`Authorization: Bearer <API_KEY>` 及 `Content-Type: application/json` | 该账号是否可访问、目标网络可达性 |
+| 请求参数 | 必填 `model`／`messages`；初始 4096 输出 token、温度 0.2、关闭思考与流式，不同时调 `top_p`；JSON 模式仍需应用校验 | 用户给定的初始配置不是供应商默认值或固定限制；实际组合未测 |
+| 输出预算 | 模型页列 200K 上下文、最大输出 128K；当前 4096 输出预算，截断按无效响应处理 | 历史／工具／生成内容共同计入上下文，不把上限相加 |
 | 价格 | 当前官方表列 Flash 输入／输出免费 | 不等于永久、无限量或账号已有权限；调用前核对账号及标准 Key 的适用计费规则 |
 | 并发 | 官方要求在控制台查看模型额度，可能动态限流；本项目主动串行 | 不凭公开旧信息宣称该账号固定并发数 |
 | 错误 | 401／403 分类鉴权；429 的 1302 分类限流、1113／1308 分类账号额度／计费不足；其余服务错误保留通路失败 | 实际账号错误及供应商条件未测，不故意制造限流 |
-| Key 类型 | 官方 2026-10-16 公告区分标准 API 与 Coding Plan Key | 不假定编程套餐 Key 可调用标准端点；控制台检查权限和权益 |
+| Key 类型 | 使用模型标准 API Key，服务器 `ZAI_API_KEY`；不使用 Coding Plan Key | 控制台确认 Key 类型、权限和权益 |
 
-一手依据：[模型](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash.md)、[HTTP 调用](https://docs.bigmodel.cn/cn/guide/develop/http/introduction.md)、[接口参数](https://docs.bigmodel.cn/api-reference/模型-api/对话补全.md)、[思考模式](https://docs.bigmodel.cn/cn/guide/capabilities/thinking-mode.md)、[结构化输出](https://docs.bigmodel.cn/cn/guide/capabilities/struct-output.md)、[定价](https://docs.bigmodel.cn/cn/guide/start/pricing.md)、[速率限制](https://docs.bigmodel.cn/cn/api/rate-limit.md)、[错误码](https://docs.bigmodel.cn/cn/api/api-code.md)、[用户权益](https://docs.bigmodel.cn/cn/guide/platform/equity-explain.md)、[Key 分类](https://docs.bigmodel.cn/cn/coding-plan/notice/api-key-management.md)。网页为可变资料，真正调用前应重新核对账号条件。
+一手依据：[模型](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash)、[HTTP 调用](https://docs.bigmodel.cn/cn/guide/develop/http/introduction)、[接口参数](https://docs.bigmodel.cn/api-reference/模型-api/对话补全)、[思考模式](https://docs.bigmodel.cn/cn/guide/capabilities/thinking-mode)、[结构化输出](https://docs.bigmodel.cn/cn/guide/capabilities/struct-output)、[定价](https://docs.bigmodel.cn/cn/guide/start/pricing)、[用户协议](https://docs.bigmodel.cn/cn/terms/user-agreement)、[速率限制](https://docs.bigmodel.cn/cn/api/rate-limit)、[错误码](https://docs.bigmodel.cn/cn/api/api-code)、[用户权益](https://docs.bigmodel.cn/cn/guide/platform/equity-explain)、[Key 分类](https://docs.bigmodel.cn/cn/coding-plan/notice/api-key-management)。网页为可变资料，真正调用前应重新核对账号条件。
 
 ## 实际调用前仍需的输入
 
@@ -47,12 +70,12 @@
 # 仅在实际调用范围获准、账号条件确认后，在 AI worker 专用终端执行。
 $taskSecret = Read-Host 'Standard API key (hidden)' -AsSecureString
 try {
-    $env:SELECTION_AI_API_KEY = [System.Net.NetworkCredential]::new('', $taskSecret).Password
+    $env:ZAI_API_KEY = [System.Net.NetworkCredential]::new('', $taskSecret).Password
     $env:SELECTION_AI_MODE = 'glm'
     $env:SELECTION_AI_ALLOW_SEND = 'synthetic-only'
     .\.venv\Scripts\python.exe -m selection_agent.cli ai-worker --once
 } finally {
-    Remove-Item Env:\SELECTION_AI_API_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:\ZAI_API_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:\SELECTION_AI_ALLOW_SEND -ErrorAction SilentlyContinue
     $taskSecret.Dispose()
 }

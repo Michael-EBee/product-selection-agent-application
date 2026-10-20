@@ -91,11 +91,10 @@ def run_ai_once(settings,transport=None):
                     with database.write() as session:
                         check_simulated_inputs(session,session.scalar(select(AnalysisJob).where(AnalysisJob.id==analysis_id)))
                     allowed=os.environ.get('SELECTION_AI_ALLOW_SEND')=='synthetic-only'
-                    key=os.environ.get('SELECTION_AI_API_KEY','') if allowed else ''
+                    key=os.environ.get('ZAI_API_KEY','') if allowed else ''
                     if not allowed or not key:
                         raise ProviderFailure('AI_NOT_CONFIGURED')
-                    provider=transport or GlmFlashProvider(api_key=key,send_enabled=True,
-                        timeout_seconds=settings.ai_timeout_seconds)
+                    provider=transport or GlmFlashProvider(api_key=key,send_enabled=True)
                 else:
                     provider=transport or LocalTestDouble(settings.ai_stub_fault)
                 with database.write() as session:

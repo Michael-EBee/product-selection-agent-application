@@ -15,6 +15,7 @@ test('official model path stays unsent without credentials and preserves bilingu
   const env={...process.env,SELECTION_DATA_DIR:resolve(root,`runtime/e2e-glm-${randomUUID()}`),
     SELECTION_PUBLIC_ORIGIN:origin,SELECTION_AI_MODE:'glm',SELECTION_AI_TIMEOUT_SECONDS:'60'};
   delete env.SELECTION_AI_API_KEY;
+  delete env.ZAI_API_KEY;
   delete env.SELECTION_AI_ALLOW_SEND;
   function maintenance(args) {
     const result=spawnSync(python,args,{cwd:root,env,windowsHide:true,stdio:'pipe',timeout:20000});

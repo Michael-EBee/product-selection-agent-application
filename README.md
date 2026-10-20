@@ -110,4 +110,4 @@ npm run test:e2e
 
 导入新增依赖审查见 [dependencies-02.md](.scratch/selection-agent/dependencies-02.md)，本地实现证据见 [acceptance-02.md](.scratch/selection-agent/acceptance-02.md)。
 
-模型默认 disabled，可用本地 stub 演示；任务 10 已准备固定官方 `glm-4.7-flash` 适配器与无网络预检，发送仍默认关闭，实际服务尚未验证，配置及条件见 [调用前检查](docs/glm-preflight.md)。当前没有 Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.14MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。
+模型默认 disabled，可用本地 stub 演示；任务 10 已准备固定官方 `glm-4.7-flash` 适配器与无网络预检，发送仍默认关闭，实际服务尚未验证。模型调用仅限遵守平台现行规则的非商业个人研究、学习和开发测试，不扩大为实际业务决策或商业服务授权；使用标准 API Key，由服务器 `ZAI_API_KEY` 注入，配置及条件见 [调用前检查](docs/glm-preflight.md)。当前没有 Amazon API、真实业务样本验证、服务器访问或部署。最终交付目标仍是阿里云上海 Ubuntu 24.04、2 核 2GB 的浏览器应用；本地结果不替代任务 12 的目标机性能／HTTPS／资源／恢复验证。保留前端约 1.14MB 单包警告及 TestClient 弃用提示；完整 AC、真实来源、模型和恢复分别验收。

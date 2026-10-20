@@ -28,16 +28,19 @@ def test_official_request_has_exact_audited_wire_and_structured_answer():
         timeout_seconds=1,http_transport=httpx.MockTransport(supplier))
     body=simulated_body()
     assert asyncio.run(provider.send(body))==answer
+    assert provider.usage is None
     assert len(received)==1
     request=received[0]
     assert str(request.url)=='https://open.bigmodel.cn/api/paas/v4/chat/completions'
     assert request.headers['authorization']=='Bearer FAKE_TEST_ONLY'
+    assert request.headers['content-type']=='application/json'
     wire=json.loads(request.content)
     assert wire==provider.request_body(body)
     assert wire['model']=='glm-4.7-flash' and wire['stream'] is False
     assert wire['thinking']=={'type':'disabled'}
     assert wire['response_format']=={'type':'json_object'}
-    assert wire['max_tokens']==2048
+    assert wire['max_tokens']==4096 and wire['temperature']==0.2
+    assert 'top_p' not in wire
     assert json.loads(wire['messages'][1]['content'])==body['summary']
     assert 'FAKE_TEST_ONLY' not in json.dumps(wire)
     assert not {'tools','tool_choice','web_search'} & wire.keys()
@@ -65,15 +68,19 @@ def test_adapter_refuses_other_models_or_non_simulated_inputs(change):
     assert received==[]
 
 
-def test_glm_lane_without_send_configuration_fails_without_a_send_audit(tmp_path,monkeypatch):
+@pytest.mark.parametrize('configuration',['missing','legacy-only'])
+def test_glm_lane_without_send_configuration_fails_without_a_send_audit(tmp_path,monkeypatch,configuration):
     from dataclasses import replace
     from tests.test_ai import ai_prepared,ask,ROOT
     from tests.test_decisions import login
     from selection_agent.ai_worker import run_ai_once
     settings,_,_,_,aid=ai_prepared(tmp_path)
     settings=replace(settings,ai_mode='glm')
-    monkeypatch.delenv('SELECTION_AI_API_KEY',raising=False)
+    monkeypatch.delenv('ZAI_API_KEY',raising=False)
     monkeypatch.delenv('SELECTION_AI_ALLOW_SEND',raising=False)
+    if configuration=='legacy-only':
+        monkeypatch.setenv('SELECTION_AI_API_KEY','FAKE_LEGACY_TEST_ONLY')
+        monkeypatch.setenv('SELECTION_AI_ALLOW_SEND','synthetic-only')
     client=login(settings,'importer');client.post('/api/session/scope',json={'scope':'test'})
     original=client.get(f'{ROOT}/analyses/{aid}/results').json()
     request=ask(client,aid).json()
@@ -157,7 +164,7 @@ def test_http_failure_and_manual_english_retry_keep_exact_audit_and_business_res
     client=login(settings,'importer');client.post('/api/session/scope',json={'scope':'test'})
     original=client.get(f'{ROOT}/analyses/{aid}/results').json()
     monkeypatch.setenv('SELECTION_AI_ALLOW_SEND','synthetic-only')
-    monkeypatch.setenv('SELECTION_AI_API_KEY','FAKE_TEST_ONLY')
+    monkeypatch.setenv('ZAI_API_KEY','FAKE_TEST_ONLY')
     wires=[]
     answer={'text':'For this simulated input, fixed profit is 492.00 AUD.','claims':[
         {'evidence_id':'P00001-W30-profit','value':{'numerator':'492','denominator':'1','display':'492.00','cents':'49200'}}],
@@ -213,7 +220,8 @@ def test_preflight_only_reports_configuration_presence_without_network_or_databa
     from selection_agent.cli import main
     monkeypatch.setenv('SELECTION_DATA_DIR',str(tmp_path/'unused'))
     monkeypatch.setenv('SELECTION_AI_MODE','glm')
-    monkeypatch.setenv('SELECTION_AI_API_KEY','FAKE_TEST_ONLY')
+    monkeypatch.setenv('SELECTION_AI_TIMEOUT_SECONDS','60')
+    monkeypatch.setenv('ZAI_API_KEY','FAKE_TEST_ONLY')
     monkeypatch.setenv('SELECTION_AI_ALLOW_SEND','synthetic-only')
     monkeypatch.setattr('sys.argv',['selection-agent','ai-preflight'])
     main()
@@ -222,7 +230,59 @@ def test_preflight_only_reports_configuration_presence_without_network_or_databa
     assert report['actual_requests_made']==0 and report['will_send'] is False
     assert report['credential_variable_present'] and report['send_switch_enabled']
     assert report['supplier_access_verified'] is False
+    assert report['credential_env']=='ZAI_API_KEY'
+    assert report['client_timeout_seconds']==120 and report['deadline_seconds']==60
     assert 'FAKE_TEST_ONLY' not in output and not (tmp_path/'unused').exists()
+
+
+def test_official_default_http_timeout_is_120_seconds():
+    from selection_agent.ai_provider import GlmFlashProvider
+    received=[]
+    def supplier(request):
+        received.append(request)
+        return httpx.Response(200,json={'model':'glm-4.7-flash','choices':[{'finish_reason':'stop',
+            'message':{'content':json.dumps({'text':'Simulated','claims':[],'citations':['P00001']})}}]})
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,http_transport=httpx.MockTransport(supplier))
+    asyncio.run(provider.send(simulated_body()))
+    assert received[0].extensions['timeout']=={'connect':120,'read':120,'write':120,'pool':120}
+
+
+def test_usage_reads_only_safe_token_counts_and_resets_before_another_attempt():
+    from selection_agent.ai_provider import GlmFlashProvider,ProviderFailure
+    response={'model':'glm-4.7-flash','usage':{'prompt_tokens':10,'completion_tokens':4,'total_tokens':14,
+        'unknown_field':'SIMULATED private diagnostic'},'choices':[{'finish_reason':'stop',
+            'message':{'content':json.dumps({'text':'Simulated','claims':[],'citations':['P00001']})}}]}
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,
+        http_transport=httpx.MockTransport(lambda r:httpx.Response(200,json=response)))
+    asyncio.run(provider.send(simulated_body()))
+    assert provider.usage=={'prompt_tokens':10,'completion_tokens':4,'total_tokens':14}
+    provider.send_enabled=False
+    with pytest.raises(ProviderFailure,match='AI_NOT_CONFIGURED'):
+        asyncio.run(provider.send(simulated_body()))
+    assert provider.usage is None
+
+
+def test_client_timeout_does_not_extend_the_project_execution_deadline(tmp_path,monkeypatch):
+    from dataclasses import replace
+    from tests.test_ai import ai_prepared,ask,ROOT
+    from tests.test_decisions import login
+    from selection_agent.ai_worker import run_ai_once
+    from selection_agent.ai_provider import GlmFlashProvider
+    settings,_,_,_,aid=ai_prepared(tmp_path)
+    settings=replace(settings,ai_mode='glm',ai_timeout_seconds=.3)
+    client=login(settings,'importer');client.post('/api/session/scope',json={'scope':'test'})
+    monkeypatch.setenv('SELECTION_AI_ALLOW_SEND','synthetic-only')
+    monkeypatch.setenv('ZAI_API_KEY','FAKE_TEST_ONLY')
+    received=[]
+    async def supplier(request):
+        received.append(request)
+        await asyncio.sleep(2)
+        return httpx.Response(500)
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,http_transport=httpx.MockTransport(supplier))
+    request=ask(client,aid).json();assert run_ai_once(settings,provider)
+    failed=client.get(f"{ROOT}/ai/requests/{request['id']}").json()
+    assert failed['failure_code']=='AI_TIMEOUT' and failed['execution_seconds']<1.5
+    assert len(received)==1 and received[0].extensions['timeout']['read']==120
 
 
 @pytest.mark.parametrize('queued_mode,worker_mode',[('stub','glm'),('glm','stub')])

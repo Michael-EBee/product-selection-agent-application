@@ -8,14 +8,16 @@ import httpx
 
 GLM_MODEL='glm-4.7-flash'
 GLM_ENDPOINT='https://open.bigmodel.cn/api/paas/v4/chat/completions'
+GLM_CLIENT_TIMEOUT_SECONDS=120
 
 
 def glm_preflight(settings):
     """Presence only: no credential value, database, HTTP or service-quality claim."""
     return {'mode':settings.ai_mode,'model':GLM_MODEL,'endpoint':GLM_ENDPOINT,
-        'credential_variable_present':'SELECTION_AI_API_KEY' in os.environ,
+        'credential_env':'ZAI_API_KEY','credential_variable_present':'ZAI_API_KEY' in os.environ,
         'send_switch_enabled':os.environ.get('SELECTION_AI_ALLOW_SEND')=='synthetic-only',
-        'deadline_seconds':settings.ai_timeout_seconds,'max_output_tokens':2048,
+        'deadline_seconds':settings.ai_timeout_seconds,'client_timeout_seconds':GLM_CLIENT_TIMEOUT_SECONDS,
+        'max_output_tokens':4096,'temperature':0.2,
         'will_send':False,'actual_requests_made':0,'supplier_access_verified':False,
         'pending':['explicit actual-call authorization','standard API key and account entitlement',
             'account rate limit and billing rules','network reachability','real response and explanation quality']}
@@ -52,19 +54,21 @@ class LocalTestDouble:
 
 
 class GlmFlashProvider:
-    def __init__(self,*,api_key,send_enabled=False,timeout_seconds=60,http_transport=None):
+    def __init__(self,*,api_key,send_enabled=False,timeout_seconds=GLM_CLIENT_TIMEOUT_SECONDS,http_transport=None):
         self.api_key=api_key
         self.send_enabled=send_enabled
         self.timeout_seconds=timeout_seconds
         self.http_transport=http_transport
+        self.usage=None
 
     def request_body(self,body):
         return {'model':GLM_MODEL,'stream':False,'thinking':{'type':'disabled'},
-            'response_format':{'type':'json_object'},'max_tokens':2048,
+            'response_format':{'type':'json_object'},'max_tokens':4096,'temperature':0.2,
             'messages':[{'role':'system','content':body['system']},
                 {'role':'user','content':json.dumps(body['summary'],ensure_ascii=False,separators=(',',':'))}]}
 
     async def send(self,body):
+        self.usage=None
         if not self.send_enabled or not self.api_key:
             raise ProviderFailure('AI_NOT_CONFIGURED')
         if body.get('model')!=GLM_MODEL or body.get('summary',{}).get('input_nature')!='simulated':
@@ -110,6 +114,10 @@ class GlmFlashProvider:
             answer=json.loads(content)
             if self.api_key in json.dumps(answer,ensure_ascii=False):
                 raise ProviderFailure('AI_UNSAFE_RESPONSE')
+            usage=value.get('usage')
+            counters=('prompt_tokens','completion_tokens','total_tokens')
+            if isinstance(usage,dict) and all(type(usage.get(k)) is int and usage[k]>=0 for k in counters):
+                self.usage={k:usage[k] for k in counters}
             return answer
         except (ValueError,KeyError,IndexError,TypeError):
             raise ProviderFailure('AI_INVALID_RESPONSE') from None
