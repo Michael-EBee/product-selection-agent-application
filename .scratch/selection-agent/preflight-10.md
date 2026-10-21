@@ -148,3 +148,5 @@ Status: local-preparation-passed / live-service-not-verified
 ### Spec（私密配置）
 
 剩余 0；确认单份保存、隐藏输入、父环境不变、准确候选和已执行状态失败关闭，与用户本次配置范围及既有单次授权一致。两轴均只读实现预检，不是项目独立验收；此时实际模型请求仍为 0，整卡的实际服务项保持未验证。
+
+配置候选固定为 `481ef73cd653cb9c910c809235ee578b3e1bb7ed`。测试和审查后，以独立 Windows PowerShell 5.1、无配置文件、隐藏宿主进程启动本机交互；外层包装还将全部输出丢弃，不向工具或日志回传。启动后的首次安全收据显示 `awaiting_hidden_input`、`credential_saved=false`，已进入密码输入阶段，尚未发送。助手不读取密码窗口或私密目录内容；输入与后续单次执行由本机进程完成。运行过程的非敏感状态分别位于该隔离目录的 `credential-setup-status.json` 与 `secure-call-result.json`，不入 Git；配置完成与实际服务通过须按后续结果另记。
