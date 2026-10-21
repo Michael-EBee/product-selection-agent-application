@@ -2,6 +2,8 @@
 
 Status: local-preparation-passed / live-service-not-verified
 
+当前补充（2026-10-21）：本机私密配置已完成，已批准的 1 次实际尝试返回 `AI_AUTH_FAILED`，未自动重试；账号及模型服务仍未通过。下文早期请求数 0 为对应阶段的历史记录，最终结果见文末。
+
 - 起点：`14dbb0b811f3300c415fc1cf3b4fcf3302d92dcc`，启动时工作区干净。
 - 固定实现候选：`013113d3e572f3eca049c8d6f4007903ca95c578`。最终收尾仅更新任务、计划、端口说明及本记录，不改变已验证代码。
 - 用户范围：2026-10-18 明确“尚未配置，先完成本地适配和调用前检查”。本轮仅本地实现／测试及官方公开资料只读核对；实际调用、实际凭据读取、真实业务外发及服务器操作未开展。
@@ -150,3 +152,12 @@ Status: local-preparation-passed / live-service-not-verified
 剩余 0；确认单份保存、隐藏输入、父环境不变、准确候选和已执行状态失败关闭，与用户本次配置范围及既有单次授权一致。两轴均只读实现预检，不是项目独立验收；此时实际模型请求仍为 0，整卡的实际服务项保持未验证。
 
 配置候选固定为 `481ef73cd653cb9c910c809235ee578b3e1bb7ed`。测试和审查后，以独立 Windows PowerShell 5.1、无配置文件、隐藏宿主进程启动本机交互；外层包装还将全部输出丢弃，不向工具或日志回传。启动后的首次安全收据显示 `awaiting_hidden_input`、`credential_saved=false`，已进入密码输入阶段，尚未发送。助手不读取密码窗口或私密目录内容；输入与后续单次执行由本机进程完成。运行过程的非敏感状态分别位于该隔离目录的 `credential-setup-status.json` 与 `secure-call-result.json`，不入 Git；配置完成与实际服务通过须按后续结果另记。
+
+### 本机输入完成及首次实际结果
+
+- 用户在本机窗口完成输入。收据为 `finished`／`credential_saved=true`／worker 退出码 1。单份凭据位于 `E:\Confidential\api_key\product-selection-agent\zai-api-key.dpapi`；只检查存在性和目录 ACL，确认禁用继承、无当前账户／SYSTEM 以外的授权。助手未查看密码窗口或密钥内容，未把密钥值、片段或指纹返回聊天／日志／Git。
+- 使用既定 `5560c7e5-f81a-4a8f-92a7-4e67a1f2dfd5` 请求，实际适配器尝试 **1 次**，本机执行审计耗时 **0.729 秒**；状态 `failed`，本地分类 **`AI_AUTH_FAILED`**，无回答。该分类对应 HTTP 401／403；现有边界不保存供应商原始错误或更细业务码，不能据此认定具体是 Key 失效、类型还是权限问题。[官方错误分类](https://docs.bigmodel.cn/cn/api/api-code)、[Key 分类说明](https://docs.bigmodel.cn/cn/coding-plan/notice/api-key-management)。
+- 准确发送审计已记录，重编码 SHA-256 与批准正文 `88d888aa5898667d81368eb42329c5712913e6ad409abd93a3ac1c4f3a596dac` 一致，不含鉴权头；该审计不证明模型接收或完成推理。原分析仍 completed，业务指纹保持 `e66621765c6d49b5a7542e770e1d0f70b4d9a157f969785d988992e3c59b317a`。
+- 仅做一次本机格式诊断，由本地程序解密并返回五项布尔结果：空值、外层空白、换行、`Bearer ` 前缀、开头引号均为 false，没有返回长度、内容、片段或密钥指纹；未修改保存的凭据。格式检查不证明凭据有效或属于标准 API 类型。
+- 本机安全结果 `secure-call-result.json`：98 字节，SHA-256 `987ff2d4aad4aaa40ff58d0baeec25a76eb0844b30cb12b2412ae4fefbe60aad`。它只包含本地请求 ID、not_completed、attempts=1，没有原始响应、密钥或 token 用量推定。
+- 已再次运行无密钥候选检查，失败记录无法再通过；只做检查，不改记录、不读取密钥或发起请求。配置状态检查报告文件存在、`will_send=false`。本次单次调用范围已用完，未自动重试或切换模型；下一步需用户在账号侧确认标准 Key 的有效性及模型权限，再具体安排更正和后续验证。任务 10 全部实际服务验收仍未勾选。
