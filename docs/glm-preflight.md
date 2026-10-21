@@ -98,3 +98,21 @@ try {
 实际服务失败不得删记录或改成替身成功。保留模型响应质量不足结论；故障注入与供应商实测分开标记。现有本地检查补充超时、额度、限流、网络和重试，但不计作供应商发生过这些错误。
 
 本地准备及检查结果见 [任务 10 记录](../.scratch/selection-agent/preflight-10.md)。本卡不会替代任务 11 真实来源、任务 12 目标机或任务 13 预测回测。
+
+## Windows 本机隐藏输入与加密配置（2026-10-21）
+
+用户已批准提交 `5be2fbc6abd0e93e60a75893b27fb40491e9e255` 中冻结的本机 **1 次**模拟请求，并要求代办配置、本人不查看密钥，将一份保存到 `E:\Confidential\api_key`。上面的通用手动示例仍是接口说明；本次具体流程使用以下入口，不要求再次批准同一请求：
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tools\glm-credential.ps1 -Action ConfigureAndRun
+```
+
+`Bypass` 仅作用于这个脚本进程，不更改系统执行策略。先无密钥核对唯一排队记录、固定业务指纹和准确正文 SHA-256；核对失败即停止。随后本机对话框确认标准 Key、Flash 权限和个人非商业用途，再在 Windows 凭据窗口的 **Password** 栏隐藏输入 Key，Username 保持提示值。不向聊天、命令参数或脚本文件粘贴密钥。
+
+只保存一份 `E:\Confidential\api_key\product-selection-agent\zai-api-key.dpapi`，专用新目录禁用继承，仅授予当前 Windows 账户与 SYSTEM 权限；用户其他文件保持原样，已有项目目录／凭据一律不覆盖。加密采用不额外指定加密 Key 的 Windows DPAPI，绑定当前 Windows 账户；不能作为可直接迁移到其他账户或服务器的明文备份。[微软依据](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/convertfrom-securestring)。
+
+本地程序必须在内存中解密才能调用 API；助手不读取或展示真实密钥内容。`ZAI_API_KEY` 只放入新 worker 的进程环境，不改变父进程／用户／系统环境，不复制到 `.env`。子进程 stdout／stderr 均丢弃，异常不原样回显；配置收据仅保存固定阶段、布尔值和退出码。模型结果仍在原请求记录，由程序验证后保存；`secure-call-result.json` 只含本地请求编号、状态、尝试次数及可用的非负整数 token 用量，不含密钥或供应商原始消息。
+
+[单次维护入口](../tools/glm_first_call.py) 仅针对 `runtime/task10-first-call-bccf1ec0c5d3` 中既定 UUID、业务指纹及 `88d888aa5898667d81368eb42329c5712913e6ad409abd93a3ac1c4f3a596dac` 正文；适配器在发送时再次校验准确 HTTP 字节，同一实例拒绝第二次尝试。其他排队记录、变更正文、已执行记录或非模拟输入均阻止执行。完成／失败均不自动重试，也不更换模型。再次运行配置入口会保留已有凭据并停止；轮换、其他案例和常驻 worker 不在该入口范围内。
+
+无密钥状态检查：`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\glm-credential.ps1`。只报告文件是否存在，不读取其内容，也不证明密钥有效。配置、账号确认和实际请求结果须分别留证，不能把对话框确认或加密保存成功当作服务验收完成。
