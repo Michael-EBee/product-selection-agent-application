@@ -4,6 +4,8 @@ Status: local-preparation-passed / live-service-not-verified
 
 当前补充（2026-10-21）：本机私密配置已完成，已批准的 1 次实际尝试返回 `AI_AUTH_FAILED`，未自动重试；账号及模型服务仍未通过。下文早期请求数 0 为对应阶段的历史记录，最终结果见文末。
 
+后续补充（2026-10-22）：可见输入完成后发现保存值与用户本机新输入值不一致；现已通过本机私密输入更正并验证读回一致。关联重试仅排队、未发送，待追加 1 次模拟验证授权；平台有效性仍未验证成功。
+
 - 起点：`14dbb0b811f3300c415fc1cf3b4fcf3302d92dcc`，启动时工作区干净。
 - 固定实现候选：`013113d3e572f3eca049c8d6f4007903ca95c578`。最终收尾仅更新任务、计划、端口说明及本记录，不改变已验证代码。
 - 用户范围：2026-10-18 明确“尚未配置，先完成本地适配和调用前检查”。本轮仅本地实现／测试及官方公开资料只读核对；实际调用、实际凭据读取、真实业务外发及服务器操作未开展。
@@ -171,3 +173,25 @@ Status: local-preparation-passed / live-service-not-verified
 临时入口 `runtime/compare-glm-credential-20261022.ps1`：2460 字节，SHA-256 `e6061d87d204bf674b0598551e70d1d1e45cc91062941d2d24594001d17e0ba7`。已用明显假值验证相同／不同两种比较分支；脚本无产品代码、依赖或迁移改动，不重新宣称完整回归成绩。独立隐藏宿主及包装抑制全部输出，异常只保存固定状态；结果文件为隔离目录中的 `credential-match-status-20261022.json`，只含阶段、是否一致、network_requests=0 与 credential_changed=false。
 
 实际启动后安全收据为 awaiting_hidden_input／matches=null，等待用户本机输入，尚无一致性结论。没有新增实际 API 请求，10 月 21 日的 failed／AI_AUTH_FAILED 记录保持；后续比较结果须另记。任务 10 继续 needs-info，其他任务不变。
+
+### 可见输入修正、离线更正及追加验证候选
+
+用户表示未看到窗口。旧进程仍等待输入，但隐藏宿主下未确认窗口可见；此前“已打开窗口”的表述不够准确。核实旧 PID 的命令行确为本次临时脚本后，仅停止该进程，改用明确的可见独立 PowerShell 窗口和不回显的 `Read-Host -AsSecureString`，不控制认证对话框、不读取窗口或剪贴板。用户随后完成本机输入，收据 `finished`／`matches=false`／`credential_changed=false`／`network_requests=0`，证实保存值与该次输入不同，不能据此推定新值已获平台认可。
+
+按既有全权配置范围，再以可见窗口接收用于更新的完整标准 Key。更新只在原私密目录中写 DPAPI 临时密文，再原位原子替换；无明文文件、持久备份或新增模型请求。空值、遮挡字符、换行、外层空白、Bearer 前缀及开头引号被拒绝；取消不改动。明显假值检查验证加密读回、拒绝遮挡输入时原文件不变及最终仅保留一份文件。试运行发现 .NET 空备份路径的绑定差异，已明确使用 NullString 后通过，未将试运行用于真实文件。
+
+实际更新收据为 `finished`／`credential_replaced=true`／`readback_matches=true`／`network_requests=0`，文件 ACL 仍只有当前账户／SYSTEM。助手仅读取阶段与布尔结果，没有读取或展示密钥值、片段、长度或密钥指纹。当前凭据与这次私密输入一致，平台有效性及账号权限仍待后续获准请求核验。
+
+临时程序证据（对应新版本；前文旧版指纹保留为历史）：
+
+| 程序 | 字节数 | SHA-256 |
+| --- | --- | --- |
+| `runtime/compare-glm-credential-20261022.ps1` | 2849 | `688be812c280e13c4d13fb0058c6a9a9dbb29f17cac91c2b9413be7d20e6d29b` |
+| `runtime/update-glm-credential-20261022.ps1` | 5803 | `c594f2fd0e89f9df9e46c237ef1d0c67328ee83de5c48b114c3469377f6c8ad7` |
+
+随后仅调用进程内公开重试入口，准备追加 **1 次**本机模拟验证候选，不运行 AI worker：
+
+- 新请求 `b9db5cfa-f8c6-496c-bdd0-ac6a264fde13`，关联原失败请求 `5560c7e5-f81a-4a8f-92a7-4e67a1f2dfd5`；新请求 queued／sent_body=null／answer=null，原失败记录逐字段保持。
+- 正文与 [first-model-request-10.json](first-model-request-10.json) 逐字节一致，4445 字节，SHA-256 仍为 `88d888aa5898667d81368eb42329c5712913e6ad409abd93a3ac1c4f3a596dac`；仍为单一英文问题、空历史、模拟利润 492.00 AUD、固定免费 Flash 模型及原初始参数，无工具或付费回退。
+- 本机候选收据 `runtime/task10-first-call-bccf1ec0c5d3/auth-retry-proposal-20261022.json` 明确 additional_requests_proposed=1、additional_requests_made=0、actual_call_authorized=false。队列只含原失败记录及这一候选，没有额外排队请求；旧单次守卫保持原样，不能执行新候选。
+- 此前 1 次实际尝试范围已用完，候选需用户明确追加批准后方可执行；不自动重发。当前实际尝试总数仍为 1，不改称供应商成功或模型质量通过，没有新增产品代码、依赖或全套回归成绩。
