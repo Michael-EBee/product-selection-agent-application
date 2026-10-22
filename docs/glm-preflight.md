@@ -12,7 +12,9 @@
 
 适配器在每次 send 前重置 `response_diagnostics`；仅记录数值 HTTP 状态、固定枚举 finish_reason（stop／length／tool_calls／other）、answer_kind（unparsed／object／array／null／scalar）与 text_state（uninspected／not_applicable／missing／null／not_string／blank／nonblank）。本地单次维护入口可将这些值加入安全收据；不加入公共 API 或业务表，不复制响应、思考文本、未知字段名、供应商错误消息或凭据。没有诊断的旧收据保持原样，不能据新增能力补造历史形状。
 
-下一次单次验证的[新正文提案](../.scratch/selection-agent/model-request-10-v2.json)只改变 system 内容，其余模型、参数和纯模拟摘要保持；5410 字节，SHA-256 `137f976fad0fe73288e38dc9a0b6c2ed6b257e918c3ec8487769a299dad8b208`。尚未排队或获准发送，不能用原两次单次授权执行新正文。
+v2 单次验证的[冻结正文](../.scratch/selection-agent/model-request-10-v2.json)只改变 system 内容，其余模型、参数和纯模拟摘要保持；5410 字节，SHA-256 `137f976fad0fe73288e38dc9a0b6c2ed6b257e918c3ec8487769a299dad8b208`。用户随后确认提交 c0485b013e4f531a6d386a6b2f59138d31045fa4 中该正文的本机 1 次范围，现已执行：**HTTP 429／本地 AI_NETWORK_ERROR**，0.458 秒，无回答及可用用量记录、无自动重试。后备分类不证明断网，v2 格式仍未得到有效模型回答验证；累计三次尝试、队列空，旧失败和业务数据保持。完整收据及限制见[本次记录](../.scratch/selection-agent/preflight-10.md#2026-10-22-v2-获准单次调用结果)。
+
+按[官方错误码](https://docs.bigmodel.cn/cn/api/api-code)，429 包括速率、平台过载、额度等多种业务原因；本次未保留业务码或原始消息，不能确定具体类别。官方[速率限制说明](https://docs.bigmodel.cn/cn/api/rate-limit)给出的[账号速率页面](https://bigmodel.cn/usercenter/proj-mgmt/rate-limits)已在 Chrome 标签清单出现，但读取绑定连续超时，具体数值仍未知。下一步先核实账号条件和安全业务分类诊断，不因 429 自动追加请求、切换收费模型或要求充值。
 
 ## 用途和服务边界
 
@@ -69,7 +71,7 @@ SDK Base URL 为 `https://open.bigmodel.cn/api/paas/v4/`；当前实现继续用
 
 ## 实际调用前仍需的输入
 
-1. 用户明确实际调用范围：官方标准端点、本机环境、仅冻结模拟摘要、允许的请求数量及费用边界。原 1 次及 2026-10-22 另行批准的追加 1 次均已使用；更多请求和下面矩阵仍需明确范围，不能由单次批准推定全部获准。
+1. 用户明确实际调用范围：官方标准端点、本机环境、仅冻结模拟摘要、允许的请求数量及费用边界。原单次、凭据更正后的单次及 v2 正文单次现均已使用；更多请求和下面矩阵仍需明确范围，不能由单次批准推定全部获准。
 2. 在自己的智谱控制台确认标准 API Key、Flash 权限、账号权益、并发／用量和计费规则。只报告非敏感结论，不发送控制台凭据或含密钥截图。
 3. 由用户在 AI worker 专用 PowerShell 安全设置凭据；不要把 Key 粘贴到聊天、命令行参数、`.env.example` 或 Git 文件。程序不会自动加载 `.env`。
 4. 停止本机 Web／业务 worker／AI worker 写入后先备份，再执行 `python -m selection_agent.cli migrate`。0008 只扩展 AI 提供者约束，保留请求、重试关系和业务表。不要对正在服务的数据库执行迁移。
