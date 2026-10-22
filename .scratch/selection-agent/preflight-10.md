@@ -195,3 +195,34 @@ Status: local-preparation-passed / live-service-not-verified
 - 正文与 [first-model-request-10.json](first-model-request-10.json) 逐字节一致，4445 字节，SHA-256 仍为 `88d888aa5898667d81368eb42329c5712913e6ad409abd93a3ac1c4f3a596dac`；仍为单一英文问题、空历史、模拟利润 492.00 AUD、固定免费 Flash 模型及原初始参数，无工具或付费回退。
 - 本机候选收据 `runtime/task10-first-call-bccf1ec0c5d3/auth-retry-proposal-20261022.json` 明确 additional_requests_proposed=1、additional_requests_made=0、actual_call_authorized=false。队列只含原失败记录及这一候选，没有额外排队请求；旧单次守卫保持原样，不能执行新候选。
 - 此前 1 次实际尝试范围已用完，候选需用户明确追加批准后方可执行；不自动重发。当前实际尝试总数仍为 1，不改称供应商成功或模型质量通过，没有新增产品代码、依赖或全套回归成绩。
+
+## 2026-10-22 获准追加一次的实际结果
+
+从干净提交 `b10634332befbc68aeaa165ee3208dc316eb4879` 继续。用户对紧邻的“是否允许用同一份模拟正文再验证 1 次，不自动重试”回复“好的”，授权绑定上述新请求 `b9db5cfa-f8c6-496c-bdd0-ac6a264fde13`、相同准确正文指纹、本机和固定官方端点；不重复索取该次授权，不扩展到矩阵、其他正文或真实数据。前文候选收据中的 actual_call_authorized=false 保留为提案时历史，不能作为本次新确认未发生的依据。
+
+本次再次只读核对[官方模型页](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash)及[价格表](https://docs.bigmodel.cn/cn/guide/start/pricing)，仍列免费 Flash 推理；这不证明永久免费、无限额或本账号计费明细。未访问附加服务、未切换 FlashX 或其他模型。
+
+原首发维护入口保持原样，仍只能检查原单条候选，不能领取新增重试。本次仅在明确调试目录保存临时维护程序 `runtime/run-glm-auth-retry-20261022.py`，7582 字节，SHA-256 `23ae265f1fef9b246d97a771dc02673e89ed5de2147905904b543833b1434c45`。它复用既有 FrozenCallProvider 和 run_ai_once，检查数据库仅有原失败和新排队两行、关联关系、整个版本模拟性质、完成分析和原业务指纹；发送边界再次固定端点、POST、准确正文且仅允许一次，HTTP transport retries=0。执行前占用专用结果收据，已消费候选不能再次进入。没有产品代码、依赖、数据库结构或原首发守卫改动。
+
+执行前无密钥检查为 ready／attempts=0／http_requests=0。离线假 transport 检查通过：固定候选可进入，改动请求 ID 被拒绝，同一 transport 第二次发送被拒绝，实际 HTTP 请求为 0。这些是临时维护守卫检查，不计为新的完整产品回归或独立验收。
+
+本机通过现有 Invoke-GlmChild 读取单份 DPAPI 文件，仅向该 worker 子进程环境注入 `ZAI_API_KEY` 与仅模拟发送开关，stdout／stderr 均丢弃；助手没有接收密钥值、片段、长度、指纹、鉴权头或原始异常。私密文件未再次改写，未添加明文副本、全局环境或常驻服务。
+
+| 核对项 | 实测结果 |
+| --- | --- |
+| 时间（Asia/Shanghai） | 2026-10-22 20:46:34.766548 至 20:47:30.038537 |
+| 尝试／HTTP 请求数 | 新增各 1，自动重试 false；累计实际尝试 2 |
+| 本机执行／维护总耗时 | 55.272 秒／55.282 秒，低于项目 60 秒总期限；客户端仍为 120 秒 |
+| HTTP／应用结果 | 200／failed，AI_EMPTY_RESPONSE；answer=null |
+| 供应商报告的 usage | prompt_tokens=1088，completion_tokens=812，total_tokens=1900 |
+| 准确发送审计 | 4445 字节，SHA-256 与批准值 `88d888aa5898667d81368eb42329c5712913e6ad409abd93a3ac1c4f3a596dac` 一致 |
+| 原失败记录 | 原 UUID、状态、AI_AUTH_FAILED、正文和时间等全部字段不变 |
+| 业务数据 | 分析、结果／排名、情景、版本、来源复核、候选和审批事件表逐字段不变；原分析仍 completed |
+| 业务指纹／利润独立预期 | `e66621765c6d49b5a7542e770e1d0f70b4d9a157f969785d988992e3c59b317a`／492.00 AUD，后者不是模型回答 |
+| 队列 | 剩余 queued=0；无后续请求排队或发送 |
+
+HTTP 200、有效 usage 以及适配器执行路径证明本次响应通过了固定 model、finish_reason=stop、非空消息内容及 JSON 解析。当前保存的更正凭据已能完成这次官方请求，之前的鉴权失败不再代表当前当次可用性。但应用的 checked_answer 将已解析结果判为 AI_EMPTY_RESPONSE，未进入有效回答采纳；该分类可由 JSON null 或对象内 text 缺失／空白产生，**不能解释成供应商 HTTP 响应为空**。本次未保留原始供应商响应或具体字段形状，不能进一步归因或宣称 schema、数值／证据与解释质量通过，也不以 token 用量推定具体费用或账户限额。
+
+安全结果 `runtime/task10-first-call-bccf1ec0c5d3/auth-retry-result-20261022.json` 为 602 字节，SHA-256 `8f7f7edc60450b0ceefd245d98bff565b50e29d018b3b881848497782810ff1e`；只保存本地 ID、固定状态／错误分类、数值用量、HTTP 状态和不变性布尔值，不含原始响应或凭据。随后分别运行新临时入口与原首发入口的无密钥检查，均以退出码 2 阻止再次执行，未新增网络请求，也未改写已有收据。
+
+本次批准的追加 1 次范围已执行完。任务 10 继续 in-progress／needs-info，全部实际服务验收项保持未勾选；完整中英矩阵、可用解释、账号限额／持续可用性及供应商其他错误实测未完成，11–13 未开展。后续可先离线明确 JSON 输出契约与安全字段诊断，不弱化已有文本／数值／证据校验；新的实际请求仍须另有具体范围。
