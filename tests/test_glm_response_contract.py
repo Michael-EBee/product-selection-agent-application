@@ -30,7 +30,7 @@ def test_empty_explanation_keeps_safe_shape_diagnostics_without_accepting_it(raw
     with pytest.raises(ProviderFailure,match='AI_EMPTY_RESPONSE'):
         checked_answer(decoded,body,set())
     assert provider.response_diagnostics=={'http_status':200,'finish_reason':'stop',
-        'answer_kind':kind,'text_state':text_state}
+        'answer_kind':kind,'text_state':text_state,'provider_error_code':None}
     assert provider.usage=={'prompt_tokens':1088,'completion_tokens':812,'total_tokens':1900}
     assert len(received)==1 and capsys.readouterr().out==''
 
@@ -68,12 +68,12 @@ def test_diagnostics_never_copy_unknown_fields_and_reset_before_a_new_attempt():
         http_transport=httpx.MockTransport(lambda r:httpx.Response(200,json=response)))
     asyncio.run(provider.send(approved_body()))
     assert provider.response_diagnostics=={'http_status':200,'finish_reason':'stop',
-        'answer_kind':'object','text_state':'nonblank'}
+        'answer_kind':'object','text_state':'nonblank','provider_error_code':None}
     provider.send_enabled=False
     with pytest.raises(ProviderFailure,match='AI_NOT_CONFIGURED'):
         asyncio.run(provider.send(approved_body()))
     assert provider.response_diagnostics=={'http_status':None,'finish_reason':None,
-        'answer_kind':'unparsed','text_state':'uninspected'}
+        'answer_kind':'unparsed','text_state':'uninspected','provider_error_code':None}
 
 
 def test_http_200_missing_text_fails_but_manual_valid_retry_preserves_business(tmp_path,monkeypatch):
@@ -114,3 +114,68 @@ def test_http_200_missing_text_fails_but_manual_valid_retry_preserves_business(t
     assert provider.response_diagnostics['text_state']=='nonblank'
     assert client.get(f"{ROOT}/ai/requests/{first['id']}").json()==failed
     assert client.get(f'{ROOT}/analyses/{aid}/results').json()==original
+
+
+@pytest.mark.parametrize('code,safe_code,expected',[
+    ('1302','1302','AI_RATE_LIMIT'),
+    ('1305','1305','AI_NETWORK_ERROR'),
+    ('1113','1113','AI_QUOTA_EXCEEDED'),
+    ('1308','1308','AI_QUOTA_EXCEEDED'),
+    ('1315','1315','AI_NETWORK_ERROR'),
+    ('SIMULATED_PRIVATE_CODE','unknown','AI_NETWORK_ERROR'),
+])
+def test_429_keeps_only_allowlisted_business_codes_without_retrying(code,safe_code,expected,capsys):
+    received=[]
+    def supplier(request):
+        received.append(request)
+        return httpx.Response(429,json={'error':{'code':code,
+            'message':'FAKE_TEST_ONLY and SIMULATED private provider message'}})
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,
+        http_transport=httpx.MockTransport(supplier))
+    with pytest.raises(ProviderFailure,match=expected):
+        asyncio.run(provider.send(approved_body()))
+    assert provider.response_diagnostics['http_status']==429
+    assert provider.response_diagnostics.get('provider_error_code')==safe_code
+    serialized=json.dumps(provider.response_diagnostics)
+    assert 'SIMULATED_PRIVATE_CODE' not in serialized and 'FAKE_TEST_ONLY' not in serialized
+    assert 'private provider message' not in serialized
+    assert provider.usage is None and len(received)==1
+    assert capsys.readouterr().out==''
+
+
+@pytest.mark.parametrize('content',[
+    b'not-json',b'null',b'[]',b'{"error":null}',
+    b'{"error":{"code":{"FAKE_TEST_ONLY":"SIMULATED private diagnostic"}}}',
+])
+def test_429_malformed_or_structured_error_code_is_never_preserved(content):
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,
+        http_transport=httpx.MockTransport(lambda r:httpx.Response(429,content=content)))
+    with pytest.raises(ProviderFailure,match='AI_NETWORK_ERROR'):
+        asyncio.run(provider.send(approved_body()))
+    assert provider.response_diagnostics=={'http_status':429,'finish_reason':None,
+        'answer_kind':'unparsed','text_state':'uninspected','provider_error_code':'unknown'}
+
+
+def test_429_code_does_not_survive_a_later_successful_attempt():
+    responses=[httpx.Response(429,json={'error':{'code':'1305'}}),
+        httpx.Response(200,json={'model':'glm-4.7-flash','choices':[{'finish_reason':'stop',
+            'message':{'content':json.dumps({'text':'Simulated output','claims':[],
+                'citations':['P00001']})}}]})]
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,
+        http_transport=httpx.MockTransport(lambda r:responses.pop(0)))
+    with pytest.raises(ProviderFailure,match='AI_NETWORK_ERROR'):
+        asyncio.run(provider.send(approved_body()))
+    assert provider.response_diagnostics['provider_error_code']=='1305' and len(responses)==1
+    asyncio.run(provider.send(approved_body()))
+    assert provider.response_diagnostics['http_status']==200
+    assert provider.response_diagnostics['provider_error_code'] is None and not responses
+
+
+@pytest.mark.parametrize('content',[b'x'*262145,b'['*2000+b'0'+b']'*2000],ids=['oversized','deep-json'])
+def test_429_stays_unknown_when_body_reading_or_decoding_is_rejected(content):
+    provider=GlmFlashProvider(api_key='FAKE_TEST_ONLY',send_enabled=True,
+        http_transport=httpx.MockTransport(lambda r:httpx.Response(429,content=content)))
+    with pytest.raises((ProviderFailure,RecursionError)):
+        asyncio.run(provider.send(approved_body()))
+    assert provider.response_diagnostics['http_status']==429
+    assert provider.response_diagnostics['provider_error_code']=='unknown'

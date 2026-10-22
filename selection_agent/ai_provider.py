@@ -9,6 +9,8 @@ import httpx
 GLM_MODEL='glm-4.7-flash'
 GLM_ENDPOINT='https://open.bigmodel.cn/api/paas/v4/chat/completions'
 GLM_CLIENT_TIMEOUT_SECONDS=120
+GLM_429_ERROR_CODES={'1113','1302','1305','1308','1309','1310','1311','1313',
+    '1314','1315','1316','1317','1318','1319','1320','1321'}
 
 
 def glm_preflight(settings):
@@ -70,9 +72,9 @@ class GlmFlashProvider:
 
     async def send(self,body):
         self.usage=None
-        # Fixed categories only: never preserve supplier text, field names or headers.
+        # Fixed categories and allowlisted codes only; no supplier text, field names or headers.
         self.response_diagnostics={'http_status':None,'finish_reason':None,
-            'answer_kind':'unparsed','text_state':'uninspected'}
+            'answer_kind':'unparsed','text_state':'uninspected','provider_error_code':None}
         if not self.send_enabled or not self.api_key:
             raise ProviderFailure('AI_NOT_CONFIGURED')
         if body.get('model')!=GLM_MODEL or body.get('summary',{}).get('input_nature')!='simulated':
@@ -84,6 +86,8 @@ class GlmFlashProvider:
                     async with client.stream('POST',GLM_ENDPOINT,json=self.request_body(body),
                             headers={'Authorization':f'Bearer {self.api_key}'}) as response:
                         self.response_diagnostics['http_status']=response.status_code
+                        if response.status_code==429:
+                            self.response_diagnostics['provider_error_code']='unknown'
                         content=bytearray()
                         async for chunk in response.aiter_bytes():
                             content.extend(chunk)
@@ -102,6 +106,7 @@ class GlmFlashProvider:
                 code=''
             failure='AI_NETWORK_ERROR'
             if response.status_code==429:
+                self.response_diagnostics['provider_error_code']=code if code in GLM_429_ERROR_CODES else 'unknown'
                 failure={'1302':'AI_RATE_LIMIT','1113':'AI_QUOTA_EXCEEDED','1308':'AI_QUOTA_EXCEEDED'}.get(code,failure)
             elif response.status_code==400:
                 failure='AI_CONTENT_BLOCKED' if code=='1301' else 'AI_REQUEST_REJECTED'
