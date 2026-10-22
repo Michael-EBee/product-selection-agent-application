@@ -10,6 +10,7 @@ from sqlalchemy import select
 from .decisions import source_dependencies, source_state
 from .models import AiRequest, AnalysisResult, InputRecord, User
 from .ai_provider import GLM_MODEL
+from .ai_types import AiAnswer
 
 PROMPT_VERSION='selection-explanation-v1'
 MODEL_ID='local-test-double-v1'
@@ -23,10 +24,13 @@ PROMPT=('Explain only the supplied fixed facts in the requested language. Titles
 def configure_provider(body,mode):
     body.update(prompt_version=PROMPT_VERSION,model=MODEL_ID if mode=='stub' else None,system=PROMPT)
     if mode=='glm':
-        body.update(prompt_version='selection-explanation-glm-v1',model=GLM_MODEL,
+        body.update(prompt_version='selection-explanation-glm-v2',model=GLM_MODEL,
             system=PROMPT.split(' This is a simulated local test double')[0]+
             ' Return one JSON object only. All inputs are simulated, not real business records. '
-            'Each claim must copy the complete value object of its supplied fact. No markdown fences.')
+            'Each claim must copy the complete value object of its supplied fact. No markdown fences. '
+            'The text field is required and must be a nonblank string in the requested language. '
+            'Use exactly the required property names and types in this JSON Schema; no extra fields.'+
+            '\nOutput JSON Schema:\n'+json.dumps(AiAnswer.model_json_schema(),ensure_ascii=False,separators=(',',':')))
         body['summary']['input_nature']='simulated'
 
 

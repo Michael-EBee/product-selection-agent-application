@@ -60,6 +60,7 @@ class GlmFlashProvider:
         self.timeout_seconds=timeout_seconds
         self.http_transport=http_transport
         self.usage=None
+        self.response_diagnostics=None
 
     def request_body(self,body):
         return {'model':GLM_MODEL,'stream':False,'thinking':{'type':'disabled'},
@@ -69,6 +70,9 @@ class GlmFlashProvider:
 
     async def send(self,body):
         self.usage=None
+        # Fixed categories only: never preserve supplier text, field names or headers.
+        self.response_diagnostics={'http_status':None,'finish_reason':None,
+            'answer_kind':'unparsed','text_state':'uninspected'}
         if not self.send_enabled or not self.api_key:
             raise ProviderFailure('AI_NOT_CONFIGURED')
         if body.get('model')!=GLM_MODEL or body.get('summary',{}).get('input_nature')!='simulated':
@@ -79,6 +83,7 @@ class GlmFlashProvider:
                         timeout=self.timeout_seconds) as client:
                     async with client.stream('POST',GLM_ENDPOINT,json=self.request_body(body),
                             headers={'Authorization':f'Bearer {self.api_key}'}) as response:
+                        self.response_diagnostics['http_status']=response.status_code
                         content=bytearray()
                         async for chunk in response.aiter_bytes():
                             content.extend(chunk)
@@ -106,6 +111,8 @@ class GlmFlashProvider:
         try:
             value=json.loads(content)
             choice=value['choices'][0]
+            reason=choice['finish_reason']
+            self.response_diagnostics['finish_reason']=reason if reason in ('stop','length','tool_calls') else 'other'
             if value['model']!=GLM_MODEL or choice['finish_reason']!='stop':
                 raise ValueError()
             content=choice['message']['content']
@@ -114,6 +121,14 @@ class GlmFlashProvider:
             answer=json.loads(content)
             if self.api_key in json.dumps(answer,ensure_ascii=False):
                 raise ProviderFailure('AI_UNSAFE_RESPONSE')
+            kind='object' if isinstance(answer,dict) else 'array' if isinstance(answer,list) else 'null' if answer is None else 'scalar'
+            self.response_diagnostics['answer_kind']=kind
+            state='not_applicable'
+            if isinstance(answer,dict):
+                text=answer.get('text')
+                state=('missing' if 'text' not in answer else 'null' if text is None else
+                    'not_string' if not isinstance(text,str) else 'blank' if not text.strip() else 'nonblank')
+            self.response_diagnostics['text_state']=state
             usage=value.get('usage')
             counters=('prompt_tokens','completion_tokens','total_tokens')
             if isinstance(usage,dict) and all(type(usage.get(k)) is int and usage[k]>=0 for k in counters):

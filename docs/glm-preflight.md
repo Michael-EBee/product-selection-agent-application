@@ -8,6 +8,12 @@
 
 2026-10-22 后续：用户确认标准 API 来源并通过可见的不回显窗口更正保存值，单份 DPAPI 密文读回一致。再经明确批准，向同一端点追加 **1 次**相同冻结正文：**HTTP 200／AI_EMPTY_RESPONSE**，55.272 秒，无有效回答、无自动重试；供应商报告用量为 prompt 1088／completion 812／total 1900 Tokens。本次证明更正后的凭据能完成这次官方请求，解释文本验收仍失败。累计两次实际尝试保留，队列无待发；账号持续可用性、额度／频率及完整矩阵未验证。原鉴权失败与业务数据均保持，见[本次完整结果](../.scratch/selection-agent/preflight-10.md#2026-10-22-获准追加一次的实际结果)。
 
+本地排障后，新建 glm 请求采用 `selection-explanation-glm-v2`：system 消息提供 AiAnswer 的 JSON Schema，明确 `text` 为请求语言的非空白字符串、`claims` 为完整证据值数组、`citations` 为至少一条已给定 ID；HTTP 继续使用 `response_format={"type":"json_object"}`，程序端继续验真。该字段的官方说明是 JSON 格式输出，项目字段契约由提示词与本地校验共同约束，见[接口定义](https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8)。这项本地改进尚未经新实际请求验证。
+
+适配器在每次 send 前重置 `response_diagnostics`；仅记录数值 HTTP 状态、固定枚举 finish_reason（stop／length／tool_calls／other）、answer_kind（unparsed／object／array／null／scalar）与 text_state（uninspected／not_applicable／missing／null／not_string／blank／nonblank）。本地单次维护入口可将这些值加入安全收据；不加入公共 API 或业务表，不复制响应、思考文本、未知字段名、供应商错误消息或凭据。没有诊断的旧收据保持原样，不能据新增能力补造历史形状。
+
+下一次单次验证的[新正文提案](../.scratch/selection-agent/model-request-10-v2.json)只改变 system 内容，其余模型、参数和纯模拟摘要保持；5410 字节，SHA-256 `137f976fad0fe73288e38dc9a0b6c2ed6b257e918c3ec8487769a299dad8b208`。尚未排队或获准发送，不能用原两次单次授权执行新正文。
+
 ## 用途和服务边界
 
 本项目模型调用严格限定为**非商业个人研究、学习和开发测试**，并遵守平台现行用户协议及其他使用限制。该项目自限用途不表示已经取得无条件的实际业务决策或商业服务许可，也不把公开文档当成项目账号授权证据。

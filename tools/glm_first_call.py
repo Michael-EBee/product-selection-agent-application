@@ -92,6 +92,8 @@ def main():
                     result['status'] = 'completed' if worked and row.status == 'completed' else 'not_completed'
                     if provider.usage is not None:
                         result['usage'] = provider.usage
+                    if provider.response_diagnostics is not None:
+                        result['response_diagnostics'] = provider.response_diagnostics
             finally:
                 database.engine.dispose()
             code = 0 if result['status'] == 'completed' else 1
