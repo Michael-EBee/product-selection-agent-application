@@ -356,3 +356,32 @@ HTTP 200、有效 usage 以及适配器执行路径证明本次响应通过了�
 本次开始仍为三条失败历史、队列空。离线守卫检查通过：预算 1–3 可用，0／4 被拒绝；MockTransport 验证第二次物理尝试、错误方法／端点／正文均被拒绝，transport retries=0、trust_env=false；没有供应商请求或凭据读取。维护程序的最终指纹及两轴复核随后记录；尚未 initialize／排队／发送，不新增 224 项产品回归之外的完整成绩。
 
 最终维护程序 `runtime/run-glm-bounded-validation-20261022.py`：13501 字节，SHA-256 `dc8423bb16d67ffdda7d472ee2122501f55f334f10492f957773d705db528de8`，语法编译通过。Standards 规则违反 0、判断性 smell 0；Spec 剩余 0，已核对预算、退避、固定报文、逐次关联及旧史／业务守卫，均只读或纯离线，没有执行 initialize／prepare／run 或访问凭据、实际库／外网。仍属预检，不替代独立验收。62 个本地链接／标题有效；先提交此授权和守卫记录，再初始化本地预算并执行获准范围。
+
+### 有界验证实际结果与停止
+
+授权及守卫先固定于提交 `e44296226675a2dbcc1a0a4e827d220ca18d4042`，再初始化一次本地预算并逐次通过公开重试入口排队。实际本机 Windows／项目 Python 3.12 环境、单请求子进程；本机程序读取既存 DPAPI 密文并解密，仅向子进程临时注入 ZAI_API_KEY，父进程未设置该变量，子进程 stdout／stderr 未转发。助手没有查看密钥，私密密文未改写。两次均只发送批准的同一 v2 5410 字节报文，模型及参数不变。
+
+| 本轮次序 | 请求及关联 | 实际时间（Asia/Shanghai） | 结果 | 安全收据 |
+| --- | --- | --- | --- | --- |
+| 1 | e392a33f-60a0-40d5-b1ec-b515cc03287c → 7159a0f9-757e-400c-b61a-f2a589b49c76 | 2026-10-22 22:48:11.190905 至 22:48:11.671781 | 1 次 HTTP，429／业务码 1305；AI_NETWORK_ERROR 后备分类；0.500 秒，无回答／用量 | `runtime/task10-first-call-bccf1ec0c5d3/bounded-validation-20261022-8292a53-result-1.json`，1362 字节，SHA-256 `55f8c2dbeefd85af0f61c7f61f3071aade71124fdc65f8d1fbdb184a198851dc` |
+| 2 | fee96042-4075-46f1-a4bf-af17aa5fbf81 → e392a33f-60a0-40d5-b1ec-b515cc03287c | 2026-10-22 22:49:21.987267 至 22:49:30.621302 | 1 次 HTTP，200／stop；completed；8.656 秒，有有效结构回答 | `runtime/task10-first-call-bccf1ec0c5d3/bounded-validation-20261022-8292a53-result-2.json`，1557 字节，SHA-256 `8f7a56a1cf2c8d7d410139a97f5b909220ea8c76f15ea296779fda62e1faf341` |
+
+第 1 次明确读到[官方业务码](https://docs.bigmodel.cn/cn/api/api-code) 1305（平台过载），满足既定临时错误规则；原三次历史中的未知 429 仍未知，不回填。第 1 次结束后等待至少 30 秒才准备第 2 次；两次 started_at 相隔 70.796 秒，不存在重叠发送。两次 transport 的 HTTP 计数均为 1，SDK／transport 无内部重试；第二次是本次已获准维护范围内的独立关联尝试，不是新增产品自动重试功能。
+
+第 2 次安全诊断为 http_status=200、finish_reason=stop、answer_kind=object、text_state=nonblank、provider_error_code=null；用量 prompt 1292／completion 678／total 1970 Tokens。通过 AiAnswer 结构、允许引用、8 条显式声明与冻结事实一致及现有文本安全检查，记录 answer_present=true；引用为 E00001-R00000。此结果没有覆盖所有自然语言事实或完整解释质量矩阵，不推定其他样例或语言也通过。
+
+成功立即停止，纯规则返回不再重试；第 3 份准备／结果均不存在，没有排队第 3 次或将余量用于其他正文。三次上限是封顶范围，本轮已在成功条件下结束；当前累计真实调用 5 次，其中 4 条历史失败、1 条完成，队列空。两次收据均确认 prior_failed_records_unchanged、business_records_unchanged、sent_body_matches_approved，invariants_ok=true；第二次对比覆盖第一次新失败，保留全部已有记录。原业务分析及 492.00 AUD 模拟预期保持。
+
+本轮没有产品代码、依赖或迁移变更，不重报 224 项完整回归、浏览器、构建或性能成绩。任务 10 仅勾选最小实际模拟请求这一项；完整固定样例、中英、追问、长期可用性、其他账号限额和目标服务器环境未验证，其余四项与整卡 in-progress／needs-info 保持。非商业个人研究／学习／测试用途不扩大为实际业务决策或商业服务；11–13 未推进。
+
+本轮本地预算 `bounded-validation-20261022-8292a53-budget.json`（同收据目录）：801 字节，SHA-256 `16fbe8d59d8496d126daea1a8a14b33afb798875cad96a254f501b393c3a8d22`。对应 preparation-1.json 为 788 字节、SHA-256 `e460e2d9e5c594e643d5a49753ff5acb32321516d8182fefae0f67c5bfa8f365`；preparation-2.json 为 901 字节、SHA-256 `cf59b494e98ea5afd1097269aa7aaaf6476b12aa8fe8645e902c1b36f03909ac`，两者沿用同一 bounded-validation-20261022-8292a53 前缀。它们保留当时准备状态，不替代已完成的结果收据。
+
+### Standards（有界验证结果记录）
+
+规则违反 0 项，判断性 smell 0 项。两份安全收据的时间、状态、用量、字节数及指纹与文档一致；旧记录哈希保持，第 3 次准备／结果均不存在。助手未查看密钥与程序读取 DPAPI 解密的区别清楚，仅勾选最小模拟请求，整卡仍 needs-info。复核未访问实际库、凭据或模型，也未运行测试；不是独立验收。
+
+### Spec（有界验证结果记录）
+
+剩余项 0。第 1 次 429／1305 后，第 2 次在其结束 70.315 秒后启动并成功，规则随即停止，第 3 次准备／结果均不存在。旧记录哈希保持，文档仅勾选最小实际模拟请求，未扩大质量结论或推定旧 429 原因。复核未访问实际库、凭据或模型；不是独立验收。
+
+收尾另以只读 SQLite 连接核对：5 条实际请求为 4 失败／1 完成、无 queued／running，当前全部 AI 行与末次安全收据哈希相同，原三行与本次预算快照相同，业务快照保持。原有安全收据及两份冻结正文指纹不变，维护程序指纹与预检时相同；4 份更新 Markdown 的 66 个本地链接及所带标题有效。此次授权已因成功停止，未触发本轮第 3 次或其他正文的发送。
