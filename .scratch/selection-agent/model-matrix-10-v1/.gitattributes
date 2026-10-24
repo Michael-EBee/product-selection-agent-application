@@ -1,0 +1,2 @@
+# Frozen request, manifest and source bytes are part of the validation evidence.
+*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

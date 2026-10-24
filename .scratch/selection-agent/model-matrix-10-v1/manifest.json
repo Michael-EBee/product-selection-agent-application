@@ -1,0 +1,206 @@
+{
+  "schema": "glm-matrix-candidates-v1",
+  "source_commit": "02d69625486fb5486cd6626923990094b6aefa6c",
+  "actual_call_authorized": false,
+  "actual_calls_this_preparation": 0,
+  "cases": [
+    {
+      "case": "M01",
+      "language": "en",
+      "topic": "costs",
+      "question": "Explain the fixed simulated revenue, each cost component, and profit. Cite the supplied evidence. State source and simulation limitations; do not make a business recommendation.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M01.json",
+        "bytes": 5442,
+        "sha256": "1c0d59f3acff12ed0482e0562d073427e0d5b18c05aba09843864bf762f83477"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M01.json",
+        "bytes": 25449,
+        "sha256": "b8c6868348f6c1a4d0d5a15fbcf75f71333d4cf051e02543df91a1e37a10f98d"
+      },
+      "expected": {
+        "sold": "58.00",
+        "revenue": "1160.00",
+        "profit": "492.00",
+        "costs": {
+          "buy": "290.00",
+          "inbound": "58.00",
+          "commission": "116.00",
+          "fba": "116.00",
+          "ad": "0.00",
+          "return": "58.00",
+          "storage": "30.00"
+        }
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M02",
+      "language": "zh",
+      "topic": "costs",
+      "question": "结合所选历史回答，重新用中文解释当前固定利润和成本分项。指出哪些事实沿用历史证据，哪些仍未核验；不要修改计算结果或把模拟数据说成真实业务。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M02.json",
+        "bytes": 8122,
+        "sha256": "9be8c2eaebd9b7724fca9667ad6a3c043001fdfdb24d6c8c1c8663d7a91b2377"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M02.json",
+        "bytes": 25831,
+        "sha256": "a627d51df21932df6b9a3a2cb6fe669ceef6dfd96c899e706faa52f89a9e36c3"
+      },
+      "expected": {
+        "sold": "58.00",
+        "revenue": "1160.00",
+        "profit": "492.00",
+        "costs": {
+          "buy": "290.00",
+          "inbound": "58.00",
+          "commission": "116.00",
+          "fba": "116.00",
+          "ad": "0.00",
+          "return": "58.00",
+          "storage": "30.00"
+        }
+      },
+      "history_answer_sha256": "a9916dcc48b489920efb0b1541ad7b9165cd564b89680f5638367d5176cb0ced",
+      "input_stage": "normalized_input_records"
+    },
+    {
+      "case": "M03",
+      "language": "zh",
+      "topic": "windows",
+      "question": "对比七天与三十天窗口，解释晚到货后的可售数量、利润和暂缓原因。只使用固定事实，不补造到货计划、销量或缺失依据。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M03.json",
+        "bytes": 5081,
+        "sha256": "611874b6e1d62191d581324cfb77d4c68b0d539b455d5ee7a96d5dc5e89e5d16"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M03.json",
+        "bytes": 26262,
+        "sha256": "1a01e20d975f5fd032be3f1ac0881f108624338ed85ec805bcc74e94f6293216"
+      },
+      "expected": {
+        "7_day_sold": "0.00",
+        "7_day_profit": "-7.00",
+        "7_day_deferred": true,
+        "30_day_sold": "9.67",
+        "30_day_profit": "57.00"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M04",
+      "language": "en",
+      "topic": "costs",
+      "question": "Explain which quantities and cost components are known and which profit or ranking values remain unknown. Do not fill missing purchase cost or turn an unknown value into zero.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M04.json",
+        "bytes": 5306,
+        "sha256": "3e91427c6ef517ad13dcdd7f349c7e547e0be93f8e861edbf9ebe34bd62be928"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M04.json",
+        "bytes": 25448,
+        "sha256": "a5c42614d96a599beff5bcd7cd4444f9ad628a8c235a06cb65873fea85c7a8c4"
+      },
+      "expected": {
+        "sold": "58.00",
+        "profit": null,
+        "rank": null,
+        "reason": "COST_UNKNOWN"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M05",
+      "language": "zh",
+      "topic": "overview",
+      "question": "解释这项新商品估算的跨市场待验证风险。当前摘要是否足以证明目标市场会实现相同销量和利润？缺少的来源、假设或市场事实不得补造。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M05.json",
+        "bytes": 5596,
+        "sha256": "4ca11a40dcc7e54970171bf88a50f3a29480f584fb9a0ae1d1385691a6a42fa5"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M05.json",
+        "bytes": 51475,
+        "sha256": "8941482bce63d29fd20dae99517f5d3629b4df9b2c827910b3a6ab7d8ccbffb5"
+      },
+      "expected": {
+        "sold": "60.00",
+        "profit": "510.00",
+        "risk": "CROSS_MARKET_UNVERIFIED",
+        "source_verification": "pending",
+        "not_supplied_to_model": [
+          "source market identity",
+          "cross-market factor",
+          "verified target-market outcome"
+        ]
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M06",
+      "language": "zh",
+      "topic": "history",
+      "question": "解释最近两周销量变化，准确引用已给出的周区间、销量、增量及增幅。不要把周变化直接当作未来预测或已实现的业务表现。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M06.json",
+        "bytes": 4828,
+        "sha256": "c2936028188e15f8a0007440e842f618428e3a59941f1cda23553363ff186a01"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M06.json",
+        "bytes": 25449,
+        "sha256": "660eb08baadf098a0f480b72aa1596ea5f71c364f9f6a1a4b9498741e2476072"
+      },
+      "expected": {
+        "recent_week_sales": "28.00",
+        "previous_week_sales": "7.00",
+        "change_units": "21.00",
+        "change_percent": "300.00%"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M07",
+      "language": "en",
+      "topic": "history",
+      "question": "Explain the weekly comparison when recent history is incomplete and the previous week is zero. Do not fill missing days, replace unknown sales with zero, or invent a percentage change.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/requests/M07.json",
+        "bytes": 4368,
+        "sha256": "31f6cf40079684eb0b4aab7e7d1b8284d1a0f5acc94682f50283347c72a8a57a"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M07.json",
+        "bytes": 24881,
+        "sha256": "c097014ecb2dbec3aa9653af350e6062da053dc61e9fc2d4d3f26a51f9bb2c0d"
+      },
+      "expected": {
+        "recent_week_sales": null,
+        "previous_week_sales": "0.00",
+        "change_units": null,
+        "change_percent": null,
+        "change_reason": "history_incomplete"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    }
+  ]
+}
