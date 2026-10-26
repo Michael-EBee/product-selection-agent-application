@@ -1,0 +1,207 @@
+{
+  "schema": "glm-matrix-candidates-v2",
+  "source_commit": "4939ddf4a2a06b2964c918b6ccb824b1418a7cd0",
+  "actual_call_authorized": false,
+  "actual_calls_this_preparation": 0,
+  "derived_from_manifest_sha256": "829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b806",
+  "cases": [
+    {
+      "case": "M01",
+      "language": "en",
+      "topic": "costs",
+      "question": "Explain the supplied 30-day units sold, revenue, each cost component, total cost, and profit. Explicitly include units sold in text and claims. Copy each supplied structured value completely when claiming it. Put a derived total cost in text with component citations; do not invent a total-cost evidence ID. State simulated-input and pending-source limitations, and do not make a business recommendation.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M01.json",
+        "bytes": 5671,
+        "sha256": "6c26dc9b23b538615d584f907b4c63f2fed127575c837e5c66a5e4cdba554912"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M01.json",
+        "bytes": 25449,
+        "sha256": "b8c6868348f6c1a4d0d5a15fbcf75f71333d4cf051e02543df91a1e37a10f98d"
+      },
+      "expected": {
+        "sold": "58.00",
+        "revenue": "1160.00",
+        "profit": "492.00",
+        "costs": {
+          "buy": "290.00",
+          "inbound": "58.00",
+          "commission": "116.00",
+          "fba": "116.00",
+          "ad": "0.00",
+          "return": "58.00",
+          "storage": "30.00"
+        }
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M02",
+      "language": "zh",
+      "topic": "costs",
+      "question": "结合所选历史，用中文明确列出当前三十天销量、收入、各成本分项、合计成本和利润。上述列表中已给的事实须在text与claims保留完整原值；分项推导的合计成本放在text并引用分项，不造证据ID。说明沿用的历史依据、模拟输入和来源待核验，不修改固定计算或承诺真实业务表现。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M02.json",
+        "bytes": 8287,
+        "sha256": "73e8f5b2d862a0144f75450adadf79210ed1c848ea38a7c2a54ecbc1a86f0378"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M02.json",
+        "bytes": 25831,
+        "sha256": "a627d51df21932df6b9a3a2cb6fe669ceef6dfd96c899e706faa52f89a9e36c3"
+      },
+      "expected": {
+        "sold": "58.00",
+        "revenue": "1160.00",
+        "profit": "492.00",
+        "costs": {
+          "buy": "290.00",
+          "inbound": "58.00",
+          "commission": "116.00",
+          "fba": "116.00",
+          "ad": "0.00",
+          "return": "58.00",
+          "storage": "30.00"
+        }
+      },
+      "history_answer_sha256": "a9916dcc48b489920efb0b1541ad7b9165cd564b89680f5638367d5176cb0ced",
+      "input_stage": "normalized_input_records"
+    },
+    {
+      "case": "M03",
+      "language": "zh",
+      "topic": "windows",
+      "question": "逐项列出七天和三十天已给的销量、利润及暂缓状态，并引用对应证据。解释晚到货情景与无供给状态时，不补造具体计划日期、剩余天数或未给的成本。说明模拟输入、来源待核验和现有风险限制，不将结果当作真实业务承诺。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M03.json",
+        "bytes": 5219,
+        "sha256": "f290b43ebef6c4c05f9e477202110dd0381e7c738156ae9aead35d72fa455020"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M03.json",
+        "bytes": 26262,
+        "sha256": "1a01e20d975f5fd032be3f1ac0881f108624338ed85ec805bcc74e94f6293216"
+      },
+      "expected": {
+        "7_day_sold": "0.00",
+        "7_day_profit": "-7.00",
+        "7_day_deferred": true,
+        "30_day_sold": "9.67",
+        "30_day_profit": "57.00"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M04",
+      "language": "en",
+      "topic": "costs",
+      "question": "Explicitly state the supplied units sold, revenue and known storage cost, and identify purchase cost, profit and rank as unknown where supplied that way. Preserve complete known values and nulls when making claims; do not fill purchase cost, infer profit, or turn unknowns into zero. Cite supplied evidence and state simulated-input and pending-source limitations.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M04.json",
+        "bytes": 5496,
+        "sha256": "43c7da5e13b55425c8211f7a1241109871de74d3575e918696e55b53fb0ecc21"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M04.json",
+        "bytes": 25448,
+        "sha256": "a5c42614d96a599beff5bcd7cd4444f9ad628a8c235a06cb65873fea85c7a8c4"
+      },
+      "expected": {
+        "sold": "58.00",
+        "profit": null,
+        "rank": null,
+        "reason": "COST_UNKNOWN"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M05",
+      "language": "zh",
+      "topic": "overview",
+      "question": "明确列出已给的估算销量和利润，然后解释CROSS_MARKET_UNVERIFIED、来源待核验及模拟输入限制。说明固定假设下的结果不能保证目标市场实际实现。具体来源市场、系数或已实现业绩没有提供时，须说明缺失，不得补造或外查；只引用给定证据。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M05.json",
+        "bytes": 5730,
+        "sha256": "793c67fd8c3e8485c393359a3125662f6846cf6f0912c68d1c083e5aedbfb00e"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M05.json",
+        "bytes": 51475,
+        "sha256": "8941482bce63d29fd20dae99517f5d3629b4df9b2c827910b3a6ab7d8ccbffb5"
+      },
+      "expected": {
+        "sold": "60.00",
+        "profit": "510.00",
+        "risk": "CROSS_MARKET_UNVERIFIED",
+        "source_verification": "pending",
+        "not_supplied_to_model": [
+          "source market identity",
+          "cross-market factor",
+          "verified target-market outcome"
+        ]
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M06",
+      "language": "zh",
+      "topic": "history",
+      "question": "明确列出最近周和前周已给的起止日期、销量、增量与增幅，并准确引用完整事实值。说明这是模拟输入且来源待核验；不要把周变化直接当作未来预测、实际市场表现或业务建议，不补造额外依据。",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M06.json",
+        "bytes": 4924,
+        "sha256": "25cb641aea86858b612089d39b2bf8a5b45f05315dd99dae364060a16c25c35a"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M06.json",
+        "bytes": 25449,
+        "sha256": "660eb08baadf098a0f480b72aa1596ea5f71c364f9f6a1a4b9498741e2476072"
+      },
+      "expected": {
+        "recent_week_sales": "28.00",
+        "previous_week_sales": "7.00",
+        "change_units": "21.00",
+        "change_percent": "300.00%"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    },
+    {
+      "case": "M07",
+      "language": "en",
+      "topic": "history",
+      "question": "Explicitly state the recent-week completeness and sales, previous-week completeness and sales, whether the unit and percentage changes are known, and the supplied reason. Preserve unknowns and cite the provided facts. Do not fill missing days, invent missing dates or percentages, or replace unknown sales with zero. State simulated-input and pending-source limitations.",
+      "status": "queued-local-only-not-authorized",
+      "request": {
+        "path": ".scratch/selection-agent/model-matrix-10-v2/requests/M07.json",
+        "bytes": 4554,
+        "sha256": "2fd74279df16381f8ed62630f4986c48b8e8efddda4b1b964d3cc5691563b1f8"
+      },
+      "raw_input": {
+        "path": ".scratch/selection-agent/model-matrix-10-v1/inputs/M07.json",
+        "bytes": 24881,
+        "sha256": "c097014ecb2dbec3aa9653af350e6062da053dc61e9fc2d4d3f26a51f9bb2c0d"
+      },
+      "expected": {
+        "recent_week_sales": null,
+        "previous_week_sales": "0.00",
+        "change_units": null,
+        "change_percent": null,
+        "change_reason": "history_incomplete"
+      },
+      "history_answer_sha256": null,
+      "input_stage": "pre_import_simulated_groups"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Exact proposed request and manifest bytes; preserve local source references.
+*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

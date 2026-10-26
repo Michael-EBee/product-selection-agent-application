@@ -1,7 +1,7 @@
 # 任务 10：固定模拟场景矩阵 v1
 
-Status: authorized-awaiting-execution
-Actual call authorization: 2026-10-26 用户对上一轮固定方案回复“继续”，按推荐的七例／总上限九次范围承接，具体记录见 matrix-execution-10.md；尚未实际发送。
+Status: stopped-quality-failure
+Actual call authorization: 2026-10-26 的七例／总上限九次范围已在 M01 质量失败后停止；实际发送两次，M02–M07 未执行，余量不能复用。结果见 matrix-execution-10.md，新正文 v2 仍待确认。
 Starting commit: 02d69625486fb5486cd6626923990094b6aefa6c
 
 ## 范围与证据性质

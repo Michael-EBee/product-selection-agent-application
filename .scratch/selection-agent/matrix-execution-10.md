@@ -1,6 +1,6 @@
 # 任务 10：固定矩阵有界执行记录
 
-Status: authorized-preflight
+Status: stopped-quality-failure
 Source commit: e35276bfeb977f805343966ef84f176d15f1bbd5
 Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b806
 
@@ -47,3 +47,49 @@ Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b8
 - `runtime/run-glm-matrix-20261026.py`：17607 字节，SHA-256 `b1083811c13a379e68e3ac3ebdfe5a57d693f3c03ad7638d897d551d2efd3fff`。
 - `runtime/check-glm-matrix-guard-20261026.py`：4917 字节，SHA-256 `ec9173d25cb4a145ff50d9705fbdc5ee21018b10fdff60e2a46bd172d79193a7`。
 - `runtime/task10-matrix-guard-offline-20261026.log`：500 字节，SHA-256 `01fd8264b9bb2fe31bb115d1cbf9ef991144783e67b9ba2b4e7f5fde78974fc4`。
+
+## 实际执行结果与质量停止
+
+授权及守卫先固定于 4939ddf4a2a06b2964c918b6ccb824b1418a7cd0，再初始化正式预算。以下均为本机 glm-4.7-flash、原 M01 冻结正文 5442 字节，SHA-256 1c0d59f3acff12ed0482e0562d073427e0d5b18c05aba09843864bf762f83477；每次单子进程、单 HTTP，无 transport 内部重试。
+
+| 本轮次序 | 请求 | 时间（Asia/Shanghai） | 服务／应用结果 | 收据指纹 |
+| --- | --- | --- | --- | --- |
+| 1 | cd17dfb3-6d36-4198-bbac-bdeedd0a1ea0 | 2026-10-26 17:07:35.422750 至 17:07:36.120692 | HTTP 429／1305 平台过载；0.735 秒；无回答／用量 | result-01.json，1020 字节，SHA-256 a33a700b1095c7faed08c1442726d0bfc0726b239fe8aaa95c838013a8911b52 |
+| 2 | cdd028c3-4c87-43d4-bf1f-5381ea07fcc5，关联上行 | 2026-10-26 17:08:50.628535 至 17:09:49.237384 | HTTP 200／stop；应用 completed；58.625 秒；有回答，矩阵质量不通过 | result-02.json，1302 字节，SHA-256 4cb7f8107adc2068e58eac9736bf6f1c14fe3450e99e3974b688f37adbf5334d |
+
+上述文件均在 runtime/task10-matrix-run-20261026。第 2 次在前次结束后约 74.508 秒启动，满足 30 秒退避，实际只使用了一个共享补充名额。供应商用量 prompt 1297／completion 706／total 2003 Tokens。成功诊断为 finish_reason=stop、answer_kind=object、text_state=nonblank、provider_error_code=null；9 条显式 claims 均与给定事实相等，引用 E00001-R00000 有效。
+
+回答的收入 1160、七项成本 290／58／116／116／0／58／30、合计成本 668 和利润 492 正确，说明了模拟数据及来源待核验；但 text 与 claims 均没有销量这一维度。款项 58 不能替代售出 58 件。固定 M01 标准要求核对该已发销量，不能因原问题只明确要求收入／成本／利润而事后豁免。
+
+执行者核对并由 Spec 只读核对后，质量记录 language=true、numbers=false、missing_and_risks=true、no_external_claims=true、history_if_used=true（本例无历史），accepted=false。Spec 指出应停止整批；cost_c_* 原指标名只作为表达限制，原标准未要求改写术语，不将其另造为失败原因。这次也是准备不足的证据：原问句没有明确覆盖既定标准要求的销量；不据此断言它是模型遗漏的唯一原因。
+
+应用层 completed／保存了回答，与矩阵质量未通过分别保留；不把该行改写成 ProviderFailure，也不伪称没有回答。answer-02.json 为 2311 字节，SHA-256 8c8d7c37216a359549797272a6d654e990ceb9360eb74d2216a71eb58ba8b4f4；quality-02.json 为 776 字节，SHA-256 a93f7fdda68b208c8b6cb8708270929196fe3f988fe358efa06db94cc73f6f6f。质量记录绑定准确结果和回答指纹。
+
+保存质量失败后，持久规则返回 stop；再次调用本地 prepare 也只返回 stop，没有创建 preparation-03／result-03。全批在 M01 结束：本轮真实请求 2 次，累计 7 次；M02–M07 未发送，七例矩阵质量通过 0、失败 1、未验证 6。总九次是上限，不代表剩余七次可在停止后继续；本范围已结束，没有偷偷换词补发。
+
+只读 SQLite 收尾确认：M01 的全部 AI 行与末次收据哈希一致，业务及 InputRecord 快照不变；其他六库与预算初始行快照一致，仍各有一条未发送候选、无 running。原五次验证库字节哈希保持。副本中的历史不重复计数；本轮所有密钥注入均为本机程序解密后仅给单次子进程，未回显或改写密文。
+
+第 2 次耗时 58.625 秒，距应用 60 秒总期限仅约 1.375 秒；这只是该次耗时，不是延迟基准或稳定性保证。没有为了使其通过而改动 60 秒外层期限、120 秒客户端、模型参数或免费模型约束。
+
+## 业务独立性的补充本地检查
+
+在独立测试目录运行已有的未配置仍可审批、AI 串行时业务 worker 独立、六类失败后手动重试保留结果与失败历史：8 项通过、1 条既有 TestClient 弃用警告，17.85 秒。均为本地替身／故障注入，不是供应商错误或实际业务审批验收。它与上述真实 429／200、业务快照不变分别留证，不合并成完整服务质量通过。
+
+保留 v1 的失败和停止位置后，本地另准备[修订问句矩阵 v2](matrix-10-v2.md)。它仍未授权发送，不复用本次剩余次数，不修改 v1 的任何正文、历史、结果或已批准标准。
+
+## 收尾 Standards
+
+规则违反 0，判断性 smell 0。安全收据、回答及质量指纹一致，accepted=false，无第三号槽；v2 问题覆盖与原指标对齐且未更改数据、历史、预期或参数。脚本及记录无新增规则问题。复核未运行维护入口或访问数据库／凭据／模型；不是独立验收。
+
+## 收尾 Spec
+
+剩余 0。确认 v1 的质量缺项已经触发既定停止规则；未因原问句较窄豁免销量，也未把应用 completed 冒充矩阵质量通过。新问题仅补明原必答项，候选未实发，原失败保持。此处预检剩余零不表示 M01 质量缺项消失或模型矩阵通过；复核没有访问实际库／凭据／浏览器或调用模型，不是独立验收。
+
+收尾指纹检查最初误将历史记录中的无路径文件名及旧时点哈希当作当前不变量而中止，没有改动原材料；已限定为本轮新增记录的根相对材料，12 项匹配。历史快照保持原文，106 个本地链接及标题有效，原执行库和停止状态再次只读核对通过。
+
+## 追加审计指纹
+
+- `runtime/task10-matrix-run-20261026/budget.json`：6836 字节，SHA-256 `d0250701d2c9e2321a859ca93314ffecfc692237adfc2c4880fb39e4be4fb815`。
+- `runtime/task10-matrix-run-20261026/preparation-01.json`：200 字节，SHA-256 `ff6e4e2f015369fe1eaa6926dec5151b9c60ce22ac756a7582bbfab0de5e8b95`。
+- `runtime/task10-matrix-run-20261026/preparation-02.json`：316 字节，SHA-256 `b3c50a837d51fddbdc19ad4ef6f73244c81a840a57f0d5ee96429791044586b3`。
+- `runtime/task10-business-continuity-20261026-pytest.log`：616 字节，SHA-256 `f4c31c9aceb15f4b33722b1f2e69cfd54d74a5efa847dd84b6bc66de9fde32b0`。
