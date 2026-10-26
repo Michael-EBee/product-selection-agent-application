@@ -1,9 +1,9 @@
 # 11：真实来源、报表与税费映射验证
 
-Status: draft
-Triage: needs-triage
-Blocked by: 09
-Execution authorization: 未授予
+Status: in-progress
+Triage: needs-info
+Blocked by: 无（09 resolved；真实来源样本尚未准备，当前先完成本地准备）
+Execution authorization: 2026-10-26 用户要求按计划继续 10–12 验证阶段，并明确选择“尚未准备，先完成本地准备”。允许本卡本地接收清单、映射核验和证据准备；没有真实样本可供核验，不授权真实文件外发或虚构来源通过。
 
 ## What to build
 
@@ -29,3 +29,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：尚未取得样本、税费映射或任何真实来源复核证据。
+
+2026-10-26：09 前置已完成，本卡承接本地准备。用户明确真实来源样本未准备；将形成最小接收材料和逐字段核验步骤，所有实际来源 AC 保持未勾选。10–12 允许同一验证会话；13 另开会话，且必须先满足真实来源及足量历史条件。

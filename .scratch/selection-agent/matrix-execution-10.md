@@ -1,6 +1,6 @@
 # 任务 10：固定矩阵有界执行记录
 
-Status: v1-stopped-v2-authorized-preflight
+Status: v1-stopped-quality-failure-v2-stopped-service-overload
 Source commit: e35276bfeb977f805343966ef84f176d15f1bbd5
 Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b806
 
@@ -105,3 +105,39 @@ Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b8
 - `runtime/task10-matrix-v2-guard-offline-20261026.log`：503 字节，SHA-256 `05e1ac5116400d6599178ff40f73866e081c566dba18b355e1e982dbc1b8bf63`。
 
 本次增量 Standards 规则／smell 各 0，Spec 剩余 0：只切换已批准版本、清单、目录及授权文字，预算／退避／质量与失败停止规则不变，旧 v1 停止范围独立保留。两轴只读，没有执行维护入口或访问数据库、凭据、浏览器／模型，仍非独立验收。
+
+## 修订矩阵 v2 实际结果与服务停止
+
+新授权及增量守卫先固定于 f81f377，随后初始化独立预算。仅执行 M01 三次，始终为已批准 5671 字节正文，SHA-256 6c26dc9b23b538615d584f907b4c63f2fed127575c837e5c66a5e4cdba554912；每次 transport HTTP 计数为一，正文／端点／方法守卫均通过，没有内部重试或模型切换。
+
+| 次序 | 请求及关联 | 时间（Asia/Shanghai） | 结果 | 安全收据 |
+| --- | --- | --- | --- | --- |
+| 1 | 804fc2a0-c2e6-446e-b46c-6bdcaebdb5d7 | 2026-10-26 17:45:43.878046 至 17:45:44.340953 | 429／1305；0.484 秒 | result-01.json，1019 字节，SHA-256 c3dfffd71af649ffd254d5629e6bd572364c77f5a6a4b2a4529e3aae35d93d1e |
+| 2 | 024c0eda-515c-45f1-ad06-233377e5a96f → 上行 | 17:46:55.957053 至 17:46:56.278811 | 429／1305；0.328 秒 | result-02.json，1131 字节，SHA-256 d0949d5470f06c430855a18780e2078ffb55692d0251c187d273cbabaa15d00f |
+| 3 | 53d3cc66-c429-4391-85ae-336af28d6c8f → 上行 | 17:48:23.182947 至 17:48:23.541044 | 429／1305；0.375 秒 | result-03.json，1245 字节，SHA-256 15d0f197f3c63604c3dcaa98f81299b53bad7283b41814c833b8337b3b62312c |
+
+上述均在 runtime/task10-matrix-v2-run-20261026。第 2 次距前次结束约 71.616 秒、第 3 次约 86.904 秒，分别满足 30／60 秒退避；三个调用不重叠。官方业务码 1305 表示模型当前访问量过大，不把现有 AI_NETWORK_ERROR 后备名称当作网络断连。本次没有模型消息、finish_reason 或可用 usage，不把未记录用量填成零，不对修订问句的效果作结论。
+
+第 3 次达到 M01 单例上限，且共享两次补充名额已用尽，纯规则返回 stop；再次 prepare 同样只返回 stop，没有 preparation-04／result-04，也没有启动 M02–M07。新范围虽总封顶九次，但不能在单例失败停止后使用余量。v2 真实新增三次，v1 本日新增两次，加此前五次累计十次；副本中的旧历史不重复计数。
+
+v2 七例质量状态均为未验证：M01 服务不可用、无回答，其他六例未发送。没有 answer 或 quality 文件，未把三次服务错误记作模型质量失败或本地测试失败；v1 的真实质量失败仍单独保留。任务 10 整卡保持未完成，不降标准、不换付费模型、不故意制造额外流量或自动安排后续发送。
+
+只读收尾确认三个结果的 prior_records_unchanged、business_records_unchanged、sent_body_matches_approved、invariants_ok 均 true。M01 当前全部 AI 行与末次收据一致，前两条失败保持；其他六库与预算初始快照一致，无 running、各一条未发送候选。结构化业务及 InputRecord 快照、原五次库字节哈希保持。已写独立 ended.json 保留单例到顶的服务停止原因，实际继续路径仍由既定持久规则关闭。
+
+所有真实密钥处理仍限现有本机程序解密和单次子进程环境注入，未向聊天／日志输出或修改密文。此阶段没有产品代码／依赖／迁移修改，不重报此前 8／56／224 项测试或任何新的性能成绩。当前需要供应商可用性恢复以及新的明确范围才能继续真实矩阵验证，未创建自动化或常驻重试。
+
+### v2 服务停止的 Standards
+
+规则违反 0，判断性 smell 0。三次安全收据、预算及结束记录的指纹与文档一致，间隔满足退避，无第四号槽及回答／质量文件；累计十次、服务停止和质量未验证表述准确。只读复核未执行入口或访问数据库、凭据、模型；非独立验收。
+
+### v2 服务停止的 Spec
+
+剩余 0。已确认 429／1305 三次、单例三次和共享两次补充用尽后的停止，未将服务失败写成质量失败，M02–M07 及 v2 质量未验证状态保持。复核未运行入口或访问实际库／凭据／浏览器／模型；不是服务质量通过或独立验收。
+
+最终只读核对仍为 v2 三次、累计十次，旧行／业务／InputRecord 及停止状态保持；8 份 v2 冻结 JSON 与批准的 e0c8422 对象逐字节相同。本次 6 份更新 Markdown 的 96 个本地链接／标题及新增记录的 20 个根相对材料指纹有效。未追加第四次或自动安排未来调用，当前范围已经结束。
+
+- `runtime/task10-matrix-v2-run-20261026/budget.json`：6900 字节，SHA-256 `d12b374ccac7d0c2259671ab6442af0b59104d9b0cc785b463735e69a6258755`。
+- `runtime/task10-matrix-v2-run-20261026/preparation-01.json`：200 字节，SHA-256 `a6ed9706c9cba7a049edadf2b2d5f837334abf304e2d6ed4a1764c5d48abdc43`。
+- `runtime/task10-matrix-v2-run-20261026/preparation-02.json`：316 字节，SHA-256 `17c8e4eff5f961ca28fcee9e310d94e3d84a6ed235052286f61bc4e80787b70f`。
+- `runtime/task10-matrix-v2-run-20261026/preparation-03.json`：429 字节，SHA-256 `d8120e1af2f629aec6f7c45eba7cbea65ff9b766f582fe5cbd6ad546ef5a8d38`。
+- `runtime/task10-matrix-v2-run-20261026/ended.json`：501 字节，SHA-256 `5bd6a202d49b6d8696520f8b54fdf53000eb7008dcf2660beb20a30b57f1c1da`。

@@ -1,9 +1,9 @@
 # 12：目标机运行、性能与备份恢复
 
-Status: draft
-Triage: needs-triage
-Blocked by: 09
-Execution authorization: 未授予
+Status: in-progress
+Triage: needs-info
+Blocked by: 无（09 resolved；用户报告服务器已准备好，待从已登录控制台核实实例、访问及部署位置）
+Execution authorization: 2026-10-26 用户要求继续 10–12，并报告服务器已准备好，要求自行在已登录 Chrome 阿里云控制台查找。当前承接本地部署准备及控制台／目标机只读检查；目标实例和独立部署位置待核实，不由控制台登录推定 SSH 已可用，不擅自重置密码、创建长期访问凭据、重装系统或覆盖已有服务。
 
 ## What to build
 
@@ -30,3 +30,5 @@ Execution authorization: 未授予
 ## Comments
 
 2026-10-17：目标机配置仅为用户计划值，未连接、安装、部署或测试。
+
+2026-10-26：用户报告服务器已准备好，指定从已登录的 Google Chrome 查找。只读标签清单已看到上海区域的“轻量应用服务器控制台”，但 DOM 绑定超时；原生窗口读取提示 Chrome 最小化，恢复调用没有改变该状态，已请用户将该窗口恢复到屏幕。尚未读取实例详情、连接目标机或修改云资源；不把登录控制台当作部署通过。与此同时完成本地检查与部署准备，10–12 同会话，进入 13 时另开新会话。
