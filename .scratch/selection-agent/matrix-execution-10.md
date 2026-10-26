@@ -1,6 +1,6 @@
 # 任务 10：固定矩阵有界执行记录
 
-Status: stopped-quality-failure
+Status: v1-stopped-v2-authorized-preflight
 Source commit: e35276bfeb977f805343966ef84f176d15f1bbd5
 Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b806
 
@@ -93,3 +93,15 @@ Manifest SHA-256: 829caf195d16503dd39ffe7c15211b1082b1e5187abaaa8077c8d7c6e575b8
 - `runtime/task10-matrix-run-20261026/preparation-01.json`：200 字节，SHA-256 `ff6e4e2f015369fe1eaa6926dec5151b9c60ce22ac756a7582bbfab0de5e8b95`。
 - `runtime/task10-matrix-run-20261026/preparation-02.json`：316 字节，SHA-256 `b3c50a837d51fddbdc19ad4ef6f73244c81a840a57f0d5ee96429791044586b3`。
 - `runtime/task10-business-continuity-20261026-pytest.log`：616 字节，SHA-256 `f4c31c9aceb15f4b33722b1f2e69cfd54d74a5efa847dd84b6bc66de9fde32b0`。
+
+## 修订矩阵 v2 的明确新授权
+
+2026-10-26 用户对新范围问题明确选择“验证修订 7 例，最多新增 9 次（推荐）”，绑定提交 e0c8422d9d93342860929f30ed0c2366dd5c9184。新清单 SHA-256 a7f318d359329e77cae5a33fd3e86ec06b463281174561515404190aa9888258；仅七份修订正文，各首次一次、共享两次临时错误补充、含首次单例至多三次、新范围至多九次，逐例质量通过后继续，其他错误／质量失败停止。本次是真实明确的选项回执，不复用 v1 余量或抹去其累计七次历史。
+
+另建 runtime/task10-matrix-v2-run-20261026 预算和收据，沿用相同的单次发送、固定字节、全批锁、退避、历史／业务守卫与质量绑定。执行脚本只切换到已批准 v2 的提交／清单／候选目录和明确选项文字，预算规则及行为未变。先在新七库副本重做 Mock 生命周期检查通过：两次内存 HTTP、真实请求零、凭据读取零，原 v2 候选保持；离线目录 matrix-v2-guard-offline-zmncqtb4 不作为服务成绩。实际初始化及发送仍在本次增量复核和记录固定之后。
+
+- `runtime/run-glm-matrix-v2-20261026.py`：17674 字节，SHA-256 `7e160a63596e57a3dde018919af80973dbfa4b35b3df48cd40e6d749b1abdbe3`。
+- `runtime/check-glm-matrix-v2-guard-20261026.py`：4923 字节，SHA-256 `772ae0427e0b5f643033dfe0a1bea71ed9ef27e4abdf288eb2f91f0dadae1db5`。
+- `runtime/task10-matrix-v2-guard-offline-20261026.log`：503 字节，SHA-256 `05e1ac5116400d6599178ff40f73866e081c566dba18b355e1e982dbc1b8bf63`。
+
+本次增量 Standards 规则／smell 各 0，Spec 剩余 0：只切换已批准版本、清单、目录及授权文字，预算／退避／质量与失败停止规则不变，旧 v1 停止范围独立保留。两轴只读，没有执行维护入口或访问数据库、凭据、浏览器／模型，仍非独立验收。
